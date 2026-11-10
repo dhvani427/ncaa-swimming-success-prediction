@@ -1,0 +1,18 @@
+# Node / Observable Framework
+node_modules/
+site/dist/
+site/src/.observablehq/cache/
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: data/raw/ IS committed (private repo). Never copy names or schools
+# into site/src/data/ — that folder is published on the website.
