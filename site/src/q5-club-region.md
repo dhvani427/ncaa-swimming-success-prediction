@@ -17,34 +17,82 @@ import {confusionMatrix} from "./components/charts.js";
 
 Swimmers train in different clubs and regions, which may be associated with different training and competition opportunities. We investigated whether a swimmer's recorded region and club helped predict D1 participation after accounting for high-school performance.
 
+Here, region refers to the swimmer’s USA Swimming Local Swimming Committee (LSC), and D1 refers to NCAA Division I.
+
 **What changed since the Project Execution Plan.** The main question stayed the same, but we changed how we represented clubs. The plan proposed club-level characteristics, such as the number of top-100 swimmers associated with a club in a season. In the final analysis, we used the swimmer's latest observed club as a categorical feature and compared individual club categories with a version that grouped rare clubs. This allowed us to compare the recorded club information available for each swimmer and test how grouping rare clubs affected prediction. We also used a high-school points score and average improvement trend as performance features.
 
 ## Design
 
 **Data and population.** We used the swimmer-level dataset, where each row represents one swimmer. We also summarized event-level records to create high-school performance features. We included swimmers who graduated high school in 2022 or earlier, had a time-verified profile match, were not flagged for a suspected merged profile or identity, and had a recorded high-school age-group rank.
 
+These are not typical high-school swimmers. Every swimmer in our data was ranked in USA Swimming's national top 100 for their age, so our results describe elite high-school swimmers only.
+
 | Sample | Swimmers |
-|---|---|
+|---|---:|
 | Eligible swimmers before checking rank and affiliations | 10,099 |
-| With rank, region, and club | 6,641 |
-| With rank but missing region or club | 1,979 |
-| **Final sample** | **8,620** |
 | Excluded because rank was missing | 1,479 |
+| **Final sample: swimmers with a recorded rank** | **8,620** |
+| ↳ With both region and club recorded | 6,641 |
+| ↳ Missing region or club | 1,979 |
 
 **Table 1.** Q5 sample after graduation-year and match-quality filters. Swimmers with missing affiliations were retained; those without a recorded rank were excluded.
 
-**Target.** `competed_ncaa_d1` indicates whether a swimmer was recorded as having competed in NCAA Division I. We coded D1 participation as 1 and non-D1 participation as 0.
+This sample differs from Q1's 9,629 swimmers because the two questions require different features: Q5 requires a recorded age-group rank, while Q1 requires a high-school best time and an improvement trend. The two groups overlap but are not the same.
+
+### What the data showed before modeling
+
+```js
+const q5ClubStatus = [
+  {status: "Named club", swimmers: 5177, d1Rate: 0.721},
+  {status: "Unattached", swimmers: 1464, d1Rate: 0.732},
+  {status: "Missing club", swimmers: 1979, d1Rate: 0.860}
+];
+```
+
+<div class="card">
+  ${resize((width) => Plot.plot({
+    width: Math.min(width, 640),
+    marginLeft: 110,
+    marginRight: 70,
+    x: {domain: [0, 1], label: "Share recorded as D1 →", tickFormat: ".0%", grid: true},
+    y: {label: null, domain: ["Named club", "Unattached", "Missing club"]},
+    marks: [
+      Plot.barX(q5ClubStatus, {
+        y: "status",
+        x: "d1Rate",
+        fill: "#2f7fc1",
+        title: (d) => `${d.status}\nSwimmers: ${d.swimmers.toLocaleString()}\nD1 rate: ${(d.d1Rate * 100).toFixed(1)}%`,
+        tip: true
+      }),
+      Plot.text(q5ClubStatus, {
+        y: "status",
+        x: "d1Rate",
+        text: (d) => `${(d.d1Rate * 100).toFixed(1)}%`,
+        dx: 6,
+        textAnchor: "start"
+      }),
+      Plot.ruleX([0])
+    ]
+  }))}
+</div>
+
+**Figure 1.** Recorded D1 participation by club status in the Q5 sample: named club (n = 5,177), unattached (n = 1,464), and missing club (n = 1,979). “Unattached” is a recorded status; “missing club” means no latest club was available.
+
+
+Swimmers with a missing club had a higher recorded D1 rate than swimmers with a named club or an unattached status. We do not know why club information was missing, so this difference should not be interpreted as an effect of club affiliation. Missingness may reflect differences in the swimmers or in the available records.
+
+**Target.** `competed_ncaa_d1` indicates whether a swimmer was recorded as having competed in NCAA Division I. We coded D1 participation as 1 and everything else as 0. "Not D1" therefore includes swimmers who swam at Division II, Division III, NAIA or junior-college programs, and swimmers for whom we found no college team. We cannot tell the last group apart from swimmers whose college records are missing.
 
 **Features.** We compared a performance-only model with models that added region and club.
 
 | Feature | What it represents | Model |
 |---|---|---|
 | `usa_best_rank_in_age` | Best observed USA Swimming rank within an age group | All predictive models |
-| `max_hs_fina` | Highest recorded high-school points score across the swimmer's events | All predictive models |
+| `max_hs_fina` | Best FINA points across the swimmer’s high-school events. FINA points provide a way to compare performances across events; higher scores indicate stronger performances. | All predictive models |
 | `mean_hs_trend` | Average recorded high-school improvement trend across events | All predictive models except the performance-without-trend model |
 | `gender` | Swimmer's recorded gender | All predictive models |
 | `primary_event` | Swimmer's recorded primary event | All predictive models |
-| `latest_lsc` | Latest observed high-school LSC, representing region | Region and club models |
+| `latest_lsc` | Latest observed high-school Local Swimming Committee (LSC), a USA Swimming regional committee | Region and club models |
 | `latest_club` | Latest observed high-school club | Club models |
 
 **Table 2.** Features used to compare individual performance with region and club information.
@@ -77,9 +125,9 @@ Before the final sample, we first tried KNN on an initial sample and tested seve
 | Logistic regression | Performance + region + individual clubs | Balanced, C = 0.1 | 0.736 |
 | Logistic regression | Performance + region + grouped clubs | Balanced | 0.721 |
 
-**Table 3.** Mean five-fold cross-validation balanced accuracy on the earlier graduating classes. The CV folds are stratified random folds within the training years, not forward-in-time folds. Logistic regression used the default C = 1 unless a row states otherwise. The same training folds were used to select K and C and to report their CV scores, so the selected scores may be slightly optimistic.
+**Table 3.** Mean five-fold cross-validation balanced accuracy on the earlier graduating classes. The CV folds are stratified random folds within the training years, not forward-in-time folds. Logistic regression used the default C = 1 unless a row states otherwise. 
 
-The performance-only logistic regression model had the highest mean cross-validation balanced accuracy at 0.738. Adding region or club did not improve the mean score. The grouped-club model scored 0.721, compared with 0.723 for individual clubs; this difference was small.
+The performance-only logistic regression model had the highest mean cross-validation balanced accuracy in Table 3, at 0.738. None of the region or club models shown scored higher. The grouped-club model scored 0.721, compared with 0.723 for the individual-club model at the default C; this difference was small.
 
 KNN had lower balanced accuracy than weighted logistic regression for each corresponding feature set. The models also used different class handling: logistic regression used class weights, while KNN did not.
 
@@ -97,11 +145,9 @@ KNN had lower balanced accuracy than weighted logistic regression for each corre
 | Logistic regression: performance + region + individual clubs, C = 0.1 | 0.709 | 0.747 | 0.839 | 0.655 |
 | Logistic regression: performance + region + grouped clubs | 0.709 | 0.738 | 0.812 | 0.665 |
 
-**Table 4.** Performance on the same 2,983 test swimmers from the 2021–2022 graduating classes. Balanced accuracy averages the recall for D1 and non-D1 swimmers.
+**Table 4.** Performance on the same 2,983 test swimmers from the 2021–2022 graduating classes. Balanced accuracy averages recall for D1 and non-D1 swimmers. Logistic regression uses C = 1 unless otherwise stated.
 
 The performance-only KNN model had the highest overall accuracy at 0.754, but it identified only 42.3% of non-D1 swimmers. Its balanced accuracy was 0.658, compared with 0.742 for performance-only logistic regression. This illustrates why we considered recall for both outcome groups rather than accuracy alone.
-
-In earlier experiments, we also examined different samples and checked the effect of extreme high-school trends. These preliminary checks used different data from Tables 3 and 4.
 
 ### Regularization comparison
 
@@ -114,9 +160,9 @@ The individual-club model includes many one-hot encoded club categories. We test
 | 1.0 | 0.723 | 0.018 |
 | 10.0 | 0.697 | 0.022 |
 
-**Table 5.** Five-fold cross-validation results for the performance + region + individual-club logistic regression model. C = 0.1 had the highest mean score among the values tested. The same training folds were used to select C and to report these CV scores, so the selected score may be slightly optimistic.
+**Table 5.** Five-fold cross-validation results for the performance + region + individual-club logistic regression model. C = 0.1 had the highest mean score among the values tested.
 
-The model using C = 0.1 achieved a test balanced accuracy of 0.747, compared with 0.736 for the default club model (C = 1) and 0.742 for the performance-only model. Its CV score was slightly below the performance-only model's 0.738, so the results do not show a consistent improvement from adding club.
+The model using C = 0.1 achieved a test balanced accuracy of 0.747, compared with 0.736 for the default club model and 0.742 for the performance-only model, both using C = 1. Its CV score was slightly below the performance-only model’s 0.738, so the results do not show a consistent improvement from adding club.
 
 To separate the feature comparison from the choice of regularization strength, we also evaluated the performance-only, region, and individual-club models using the same C = 0.1. Their mean cross-validation balanced accuracies were 0.736, 0.735, and 0.736, respectively. On the test set, they scored 0.745, 0.744, and 0.747. The scores were close, with no consistent improvement from adding region or club.
 
@@ -126,7 +172,9 @@ To separate the feature comparison from the choice of regularization strength, w
 | Performance + region | 0.735 | 0.744 |
 | Performance + region + clubs | 0.736 | 0.747 |
 
-**Table 6.** Comparison of feature sets using C=0.1. This value was selected using cross-validation for the individual-club model and was not tuned separately for the other two feature sets.
+**Table 6.** Comparison of feature sets using C = 0.1 for all three models. This value was selected by cross-validation for the individual-club model. The separately tuned comparison is described below.
+
+We also tuned C separately for each feature set using the same values and training cross-validation folds. The best C was 1 for performance only and 0.1 for both models with affiliations. Their CV balanced accuracies were 0.738, 0.735, and 0.736, respectively; test scores were 0.742, 0.744, and 0.747. Each model's C was selected using 5-fold cross-validation on the 2014–2020 training set before evaluating once on the 2021–2022 test set. The small differences did not show a consistent improvement from adding region or club.
 
 ## Implementation
 
@@ -140,22 +188,22 @@ To separate the feature comparison from the choice of regularization strength, w
 
 **Missing values.** We retained swimmers who had a recorded rank but were missing region or club, using "Unknown" for missing affiliations. Swimmers without a recorded rank were excluded. "Unknown" is different from "Unattached," which is a recorded affiliation status.
 
-**Evaluation and leakage.** We checked that no swimmer appeared in both the training and test sets. Preprocessing was learned within each cross-validation training fold, and college team and college performance were not used as model inputs. Cross-validation used stratified random folds within the earlier graduating classes; the final comparison used the later classes as the test group. The models and feature choices were explored before the year-based evaluation, so the test results are treated as exploratory.
+**Evaluation and leakage.** We checked that no swimmer appeared in both the training and test sets. Preprocessing was learned within each cross-validation training fold, and college team and college performance were not used as model inputs. Cross-validation used stratified random folds within the earlier graduating classes; the final comparison used the later classes as the test group. We selected hyperparameters using five-fold cross-validation on the training classes and evaluated the models on the 2021–2022 test classes. Because we explored models and results during development, we treat the test comparisons as exploratory.
 
 ## Results
 
-The performance-only logistic regression model achieved a test balanced accuracy of 0.742, compared with 0.500 for the majority-class baseline. It also had the highest mean cross-validation balanced accuracy among the approaches shown in Table 3, at 0.738. The baseline predicted D1 for every swimmer, so it identified all D1 swimmers but none of the non-D1 swimmers.
+Bottom line: adding region or club did not clearly improve prediction beyond performance alone. The differences between models were small and inconsistent between cross-validation and the test set.
+
+The performance-only logistic regression model achieved a test balanced accuracy of 0.745 using C = 0.1, compared with 0.500 for the majority-class baseline. The baseline predicted D1 for every swimmer, so it identified all D1 swimmers but none of the non-D1 swimmers.
 
 ```js
-// Balanced accuracy for each approach: mean five-fold CV on the training set (Table 3)
-// and the 2,983 test swimmers from the 2021–2022 graduating classes (Table 4). Rows keep this order in the chart.
+// Balanced accuracy from Table 6 for the three models using C = 0.1,
+// plus the majority-class baseline. Rows keep this order in the chart.
 const q5Scores = [
-  {model: "Performance only", label: "Performance only", cv: 0.738, test: 0.742},
-  {model: "Performance + region", label: "Perf. + region", cv: 0.729, test: 0.738},
-  {model: "Performance + region + individual clubs", label: "Perf. + region + clubs", cv: 0.723, test: 0.736},
-  {model: "Performance + region + individual clubs, C = 0.1", label: "Perf. + region + clubs, C = 0.1", cv: 0.736, test: 0.747},
-  {model: "Performance + region + grouped clubs", label: "Perf. + region + grouped clubs", cv: 0.721, test: 0.738},
-  {model: "Baseline (always D1)", label: "Baseline (always D1)", cv: 0.5, test: 0.5, baseline: true}
+  {model: "Performance only", label: "Performance only", cv: 0.736, test: 0.745},
+  {model: "Performance + region", label: "Perf. + region", cv: 0.735, test: 0.744},
+  {model: "Performance + region + clubs", label: "Perf. + region + clubs", cv: 0.736, test: 0.747},
+  {model: "Baseline (always D1)", label: "Baseline (always D1)", cv: 0.500, test: 0.500, baseline: true}
 ];
 const q5Eval = view(Inputs.radio(["Training CV", "Test"], {label: "Evaluation", value: "Test"}));
 ```
@@ -194,37 +242,35 @@ const q5Bars = q5Scores.map((d) => ({...d, value: q5Eval === "Test" ? d.test : d
   }))}
 </div>
 
-**Figure 1.** Balanced accuracy for the baseline and weighted logistic regression models. Switch between five-fold training cross-validation and the test set.
+**Figure 2.** Balanced accuracy for the baseline and three logistic regression feature sets. All three models use C = 0.1, the value selected for the club model; the other models also use this value for this comparison. Switch between five-fold training cross-validation and the test set.
 
-Adding region resulted in a test balanced accuracy of 0.738. Adding individual clubs resulted in 0.736, while grouped clubs resulted in 0.738. With the default regularization (C = 1), neither region nor club improved balanced accuracy over performance alone, although the differences were small.
-
-Stronger regularization was associated with higher scores for the individual-club model in this comparison: its balanced accuracy increased from 0.723 to 0.736 in training CV and from 0.736 to 0.747 on the test set. We selected C = 0.1 using training cross-validation. The test score was slightly above the performance-only model's 0.742, while its CV score was slightly below, so the added club information did not produce a consistent improvement.
+Using the same regularization strength (C = 0.1), the performance-only model achieved a test balanced accuracy of 0.745. Adding region resulted in 0.744, and adding both region and club resulted in 0.747. Their cross-validation scores were also close, ranging from 0.735 to 0.736. These results do not show a clear, consistent improvement from adding the recorded affiliations.
 
 ### What the models got right and wrong
 
 ```js
 // Test-set counts (2,983 test swimmers from the 2021–2022 graduating classes), weighted logistic regression.
 // Rows are actual outcomes (not D1, D1); columns are predicted outcomes (not D1, D1).
+const q5RefName = "Performance only, C = 0.1";
 const q5Confusion = new Map([
-  ["Performance only", {tn: 742, fp: 145, fn: 738, tp: 1358}],
-  ["Performance + region", {tn: 733, fp: 154, fn: 736, tp: 1360}],
-  ["Performance + region + individual clubs", {tn: 706, fp: 181, fn: 677, tp: 1419}],
-  ["Performance + region + individual clubs, C = 0.1", {tn: 744, fp: 143, fn: 724, tp: 1372}],
-  ["Performance + region + grouped clubs", {tn: 720, fp: 167, fn: 702, tp: 1394}]
+  [q5RefName, {tn: 749, fp: 138, fn: 744, tp: 1352}],
+  ["Performance + region + individual clubs, C = 0.1", {tn: 744, fp: 143, fn: 724, tp: 1372}]
 ]);
-const q5Model = view(Inputs.radio(q5Confusion.keys(), {label: "Model", value: "Performance only"}));
+const q5Model = view(Inputs.radio(q5Confusion.keys(), {label: "Model", value: q5RefName}));
 ```
 
 ```js
 const q5cm = q5Confusion.get(q5Model);
-const q5ref = q5Confusion.get("Performance only");
+const q5ref = q5Confusion.get(q5RefName);
 const q5Change = (d, group) => `${Math.abs(d)} ${d >= 0 ? "more" : "fewer"} ${group}`;
+
 function q5Explain(cm) {
   const notD1 = cm.tn + cm.fp;
   const d1 = cm.fn + cm.tp;
-  return html`Correctly identifies <b>${cm.tn}</b> of the <b>${notD1.toLocaleString()}</b> actual not-D1 swimmers (recall ${(cm.tn / notD1).toFixed(3)}) and <b>${cm.tp.toLocaleString()}</b> of the <b>${d1.toLocaleString()}</b> actual D1 swimmers (recall ${(cm.tp / d1).toFixed(3)}). ${q5Model === "Performance only"
-    ? "This is the reference model that the other models are compared against."
-    : html`Compared with performance only, it identifies ${q5Change(cm.tn - q5ref.tn, "not-D1")} swimmers and ${q5Change(cm.tp - q5ref.tp, "D1")} swimmers.`}`;
+
+  return html`Correctly identifies <b>${cm.tn}</b> of the <b>${notD1.toLocaleString()}</b> actual not-D1 swimmers (recall ${(cm.tn / notD1).toFixed(3)}) and <b>${cm.tp.toLocaleString()}</b> of the <b>${d1.toLocaleString()}</b> actual D1 swimmers (recall ${(cm.tp / d1).toFixed(3)}). ${q5Model === q5RefName
+    ? "This is the reference model (performance only, C = 0.1) that the other model is compared against."
+    : html`Compared with performance only at C = 0.1, it identifies ${q5Change(cm.tn - q5ref.tn, "not-D1")} swimmers and ${q5Change(cm.tp - q5ref.tp, "D1")} swimmers.`}`;
 }
 ```
 
@@ -233,13 +279,40 @@ function q5Explain(cm) {
   <p style="margin-bottom: 0;">${q5cm ? q5Explain(q5cm) : "The confusion matrix for this model has not been added yet."}</p>
 </div>
 
-**Figure 2.** Test-set confusion matrices for the weighted logistic regression models. Select a model to compare its predictions. Percentages are calculated within each actual outcome group.
+**Figure 3.** Test-set confusion matrices for the performance-only and performance + region + club models, both using C = 0.1. Select a model to compare its predictions. Percentages are calculated within each actual outcome group.
 
-The performance-only model correctly identified 742 of 887 non-D1 swimmers and 1,358 of 2,096 D1 swimmers. With region and individual clubs added, the model identified 706 non-D1 swimmers and 1,419 D1 swimmers. Adding region and individual clubs therefore changed the balance of errors: the model identified more D1 swimmers but fewer non-D1 swimmers.
+The performance-only model with C = 0.1 correctly identified 749 of 887 non-D1 swimmers and 1,352 of 2,096 D1 swimmers. With region and individual clubs added at the same C = 0.1, the model identified 744 non-D1 swimmers and 1,372 D1 swimmers. Adding region and individual clubs therefore changed the balance of errors slightly: the model identified 20 more D1 swimmers but 5 fewer non-D1 swimmers.
+
+### Performance by club availability
+
+We also compared the two models for test swimmers whose club was seen in training, unseen in training, or missing.
+
+| Club group | Swimmers | D1 | Not D1 | Performance only | Performance + region + club |
+|---|---:|---:|---:|---:|---:|
+| Seen in training | 2,127 | 1,448 | 679 | 0.725 | 0.727 |
+| Unseen in training | 315 | 197 | 118 | 0.728 | 0.730 |
+| Missing club | 541 | 451 | 90 | 0.751 | 0.753 |
+
+**Table 6a.** Test balanced accuracy by club availability. Both models use C = 0.1. “Seen in training” includes the recorded “Unattached” category.
+
+Adding region and club changed balanced accuracy by only 0.002 in each group, so this comparison showed no clear improvement for swimmers with seen, unseen, or missing clubs. This check is exploratory, and the missing-club group included only 90 non-D1 swimmers.
+
+### Performance by gender and graduation year
+
+| Group | Swimmers | D1 | Not D1 | Performance only | Performance + region + club |
+|---|---:|---:|---:|---:|---:|
+| Female | 1,411 | 1,121 | 290 | 0.711 | 0.709 |
+| Male | 1,572 | 975 | 597 | 0.738 | 0.742 |
+| Class of 2021 | 1,498 | 1,058 | 440 | 0.738 | 0.743 |
+| Class of 2022 | 1,485 | 1,038 | 447 | 0.751 | 0.751 |
+
+**Table 6b.** Test balanced accuracy by gender and graduation year. Both models use C = 0.1.
+
+Adding region and club changed balanced accuracy by at most 0.005 across the groups. These exploratory results did not show a consistent improvement from adding affiliations.
 
 ## Interpretation and limitations
 
-High-school performance features predicted recorded D1 participation better than the majority-class baseline. Adding region did not improve balanced accuracy over performance alone in this comparison. The club model's results depended on regularization strength: the C = 0.1 model scored slightly higher than performance alone on the test set, but slightly lower in training cross-validation. The differences were small, so we cannot conclude that club consistently adds predictive information.
+High-school performance features predicted recorded D1 participation better than the majority-class baseline. When we compared models using the same regularization strength, adding region or club made little difference to balanced accuracy in cross-validation or on the test set. These results do not show a clear, consistent benefit from adding the recorded affiliations. This does not mean club or region is unrelated to D1 participation; it means the recorded affiliations did not clearly improve these models.
 
 | Starting assumption | What we found |
 |---|---|
@@ -250,8 +323,8 @@ High-school performance features predicted recorded D1 participation better than
 
 **Table 7.** Starting assumptions and what the Q5 results show.
 
-Regularization affected the individual-club model's performance, but comparing all three feature sets at C = 0.1 showed little difference between them. These results do not establish that club or region is unrelated to D1 participation; they show that adding the recorded affiliations did not produce a clear, consistent improvement in this analysis.
+The training and test classes had different D1 proportions. In the test set, 315 of 2,442 swimmers with a recorded club had a club not seen in training. Adding region and club produced little change in balanced accuracy for swimmers with seen, unseen, or missing clubs (Table 6a). The same was true across gender and graduation-year groups (Table 6b), although these comparisons were exploratory.
 
-The training and test classes had different D1 proportions, and 315 of 2,442 test swimmers with a recorded club had a club not seen in training. Missing affiliations, incomplete college records, and possible profile-matching errors may also affect the results.
+Club information was missing for 1,979 swimmers in the full sample, and their recorded D1 rate was higher than for swimmers with a named club or an unattached status (Figure 1). We do not know why these affiliations were missing. Incomplete college records and possible profile-matching errors may also affect the results.
 
 With more time, we would evaluate the models on graduating classes after 2022, once more college outcomes are available. We would also investigate whether the relationship between performance and D1 participation differs across regions or clubs, and explore club characteristics such as the number of ranked swimmers in a club, as originally proposed.
