@@ -4,10 +4,14 @@ title: Q4 · Collegiate Improvement
 
 ```js
 import * as Plot from "npm:@observablehq/plot";
-import {scoreBars} from "./components/charts.js";
-// Colors with at least 5:1 contrast on white; all chart text 12px or larger.
-const WOMEN = "#c2410c", MEN = "#1d4ed8";
+// Accessibility (Chartability): colors are chosen per theme so every mark has at least 4.5:1
+// contrast against the card in both light and dark mode (`dark` follows the reader's setting);
+// all chart text is 13px; every chart has an aria-label and description, and its data as a table.
+const WOMEN = dark ? "#fb923c" : "#c2410c";
+const MEN = dark ? "#7aa7ff" : "#1d4ed8";
+const BASE = dark ? "#9aa0a6" : "#6b7280";
 const sexColor = {domain: ["Women", "Men"], range: [WOMEN, MEN], legend: true};
+const textStyle = {fontSize: "13px"};
 ```
 
 # Q4 · Collegiate Improvement
@@ -22,7 +26,7 @@ Coaches recruit on high-school times. Questions 1–3 ask whether those times pr
 
 **What changed since the Project Execution Plan.**
 
-- The proposal asked a yes/no question (did a swimmer beat their high-school best in D1?). The preliminary work changed it to the *size* of the change, a regression, because a percentage keeps more information than yes/no. We now do both: regression is the main target, yes/no is a second approach (Table 4).
+- The proposal asked a yes/no question (did a swimmer beat their high-school best in D1?). The preliminary work changed it to the *size* of the change, a regression, because a percentage keeps more information than yes/no. We now do both: regression is the main target, yes/no is a second approach ([Table 4](#q4-table-4)).
 - The preliminary sample was 500 swimmers from the 2022 class with no verified college times. We replaced it with every swimmer in USA Swimming's 2016–2022 top-times lists whose SwimCloud profile we could verify: 8,560 swimmers.
 - We widened the population from D1 to D1–D3, to keep more swimmers and to compare divisions.
 - Recruiting rank was dropped because the new data doesn't have it. FINA points measure high-school speed instead.
@@ -32,7 +36,9 @@ Coaches recruit on high-school times. Questions 1–3 ask whether those times pr
 
 ### Data and population
 
-Each row is **one swimmer in one event** (short course yards) with both a high-school and a college personal best in that event. We built it from `event_bests.csv` (one swimmer × event) joined to `swimmers_college.csv` (one swimmer) on `identity_id`.
+Each row is **one swimmer in one event** (short course yards) with both a high-school and a college personal best in that event. We built it from `event_bests.csv` (one swimmer × event) joined to `swimmers_college.csv` (one swimmer) on `identity_id`. [Table 1](#q4-table-1) shows how each filter narrows the 57,566 event rows to the 30,912 pairs we model.
+
+<span id="q4-table-1"></span>
 
 | Step | Swimmer-event pairs | Swimmers |
 |---|---:|---:|
@@ -47,13 +53,15 @@ Each row is **one swimmer in one event** (short course yards) with both a high-s
 **Table 1.** Filters from all event rows to the Q4 population (7,339 D1, 415 D2 and 806 D3 swimmers).
 
 **Target.**
-`improvement_pct = 100 × (HS PB − college PB) / HS PB`, in seconds. Positive means faster in college; +2 means the college best is 2% faster than the high-school best. A high-school best is the fastest legal individual swim before August 1 of the graduation year (club swims included); a college best is the fastest later swim at a meet SwimCloud tags as a college meet. We checked that the column matches this formula exactly. We removed the 101 pairs beyond ±15% as likely data errors: a 15% drop in a 100-second race would be 15 seconds. Table 7 shows how this choice changes the results.
+`improvement_pct = 100 × (HS PB − college PB) / HS PB`, in seconds. Positive means faster in college; +2 means the college best is 2% faster than the high-school best. A high-school best is the fastest legal individual swim before August 1 of the graduation year (club swims included); a college best is the fastest later swim at a meet SwimCloud tags as a college meet. We checked that the column matches this formula exactly. We removed the 101 pairs beyond ±15% as likely data errors: a 15% drop in a 100-second race would be 15 seconds. [Table 7](#q4-table-7) shows how this choice changes the results.
 
 **These are not typical swimmers.** Everyone here was nationally ranked for their age and then swam the *same event* in college. Swimmers who quit or switched events have no college best and aren't in the data.
 
 ### Features
 
 All features come from before the high-school graduation cutoff.
+
+<span id="q4-table-2"></span>
 
 | Feature | Meaning | Missing (train) |
 |---|---|---:|
@@ -79,6 +87,8 @@ All features come from before the high-school graduation cutoff.
 ## Approaches tried
 
 We answered the question four ways: three model types, different feature sets, a different target, and extra information (college division). Every approach below was fitted on the 2014–2020 classes and scored on the same 2021–2022 test set.
+
+<span id="q4-table-3"></span>
 
 | Approach | Model | Test RMSE | Test MAE | Test R² |
 |---|---|---:|---:|---:|
@@ -106,11 +116,26 @@ const q4Test = [
 ];
 ```
 
+<span id="q4-figure-1"></span>
+
 <div class="card">
-  ${resize((width) => scoreBars(q4Test, {width, label: "R² on the 2021–22 classes →", domain: [0, 0.25]}))}
+  ${resize((width) => Plot.plot({
+    width, marginLeft: 290, marginRight: 50, style: textStyle,
+    ariaLabel: "Figure 1. Bar chart of test R squared by approach",
+    ariaDescription: "Random forest plus division 0.201, random forest 0.188, KNN 0.181, linear plus division 0.126, linear regression 0.110, linear trajectory only 0.069, random forest speed only 0.056, baseline 0.",
+    x: {domain: [0, 0.25], label: "R² on the 2021–22 classes →", grid: true, labelAnchor: "center", labelOffset: 40}, marginBottom: 48,
+    y: {label: null, domain: q4Test.map((d) => d.approach)},
+    marks: [
+      Plot.barX(q4Test, {y: "approach", x: "value", fill: (d) => (d.baseline ? BASE : MEN)}),
+      Plot.text(q4Test, {y: "approach", x: "value", text: (d) => d.value.toFixed(3), dx: 5, textAnchor: "start", fill: "currentColor"}),
+      Plot.ruleX([0])
+    ]
+  }))}
 </div>
 
-**Figure 1.** Test R² by approach (Table 3); grey is the baseline. Every model beats it, the random forest most. Neither feature group alone does well. Knowing the college division adds only about 0.01.
+**Figure 1.** Test R² by approach; the numbers are in [Table 3](#q4-table-3). The baseline scores 0, so it has no bar. Every model beats it, the random forest most. Neither feature group alone does well. Knowing the college division adds only about 0.01.
+
+<span id="q4-table-4"></span>
 
 | Target = improved yes/no | Balanced accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
@@ -128,15 +153,17 @@ const q4Test = [
 
 - **Dropping rows with missing features** removed about 10% of rows, mostly swimmers with one season in an event. We fill missing values instead (Implementation).
 - **"Was missing" indicator columns** helped linear regression slightly (test R² 0.122 against 0.110) but barely changed KNN or the forest; we dropped them to keep the method simple to explain.
-- **Raw high-school time in seconds** as a feature: replaced by FINA points (Table 2).
+- **Raw high-school time in seconds** as a feature: replaced by FINA points ([Table 2](#q4-table-2)).
 - **Gradient boosting, ROC-AUC and permutation importance:** not covered in class. Boosting gave a similar test R² (about 0.19) in an early exploration.
 - **"Early peaker / late bloomer" labels** from fixed cut-offs (1% and 2%): the cut-offs were arbitrary, so we use the continuous trend and senior-gap features instead.
 
 ## Implementation
 
 - **Preprocessing** lives inside a scikit-learn pipeline, so it's learned from the training folds only: `event` and `gender` are one-hot encoded; numeric features have missing values filled with the training median, then are standardized. Scaling matters for KNN, which uses distances; it doesn't change the random forest.
-- **Missing values.** Up to 8% of a feature is missing (Table 2), mostly for swimmers with one season in an event. We impute instead of dropping, unlike Q1, because here dropping would remove about 10% of rows and a specific kind of swimmer.
-- **Hyperparameter search.** Every model went through the same `GridSearchCV` (5-fold, grouped by swimmer, best by RMSE):
+- **Missing values.** Up to 8% of a feature is missing ([Table 2](#q4-table-2)), mostly for swimmers with one season in an event. We impute instead of dropping, unlike Q1, because here dropping would remove about 10% of rows and a specific kind of swimmer.
+- **Hyperparameter search.** Every model went through the same `GridSearchCV` (5-fold, grouped by swimmer, best by RMSE). [Table 5](#q4-table-5) lists what we searched and what won:
+
+<span id="q4-table-5"></span>
 
 | Model | Settings tried | Best | CV RMSE | CV R² |
 |---|---|---|---:|---:|
@@ -149,7 +176,7 @@ const q4Test = [
 
 **Table 5.** Search grids and chosen settings. No best setting sits at the edge of its grid. KNN gets worse with too few neighbors (it follows noise) and with too many (it averages swimmers who aren't similar). Every random-forest setting scored within 0.03 RMSE of the best, less than the variation between folds (about 0.04), so its exact settings matter little. We kept 150 trees without tuning, for speed.
 
-- **Leakage.** Features were listed by hand, and no college column is a feature. `n_hs_events` counts all of a swimmer's high-school events, not only those they later swam in college (which would use college information). The split by class and the grouped folds keep each swimmer on one side. Table 7 includes a shuffled-target check.
+- **Leakage.** Features were listed by hand, and no college column is a feature. `n_hs_events` counts all of a swimmer's high-school events, not only those they later swam in college (which would use college information). The split by class and the grouped folds keep each swimmer on one side. [Table 7](#q4-table-7) includes a shuffled-target check.
 - **Class imbalance (yes/no).** 65% improved; logistic regression and the random forest use `class_weight="balanced"`, and every model was chosen by balanced accuracy.
 
 ## Results
@@ -165,9 +192,13 @@ const byEvent = [
 ].flatMap(([event, w, m]) => [{event, sex: "Women", median: w}, {event, sex: "Men", median: m}]);
 ```
 
+<span id="q4-figure-2"></span>
+
 <div class="card">
   ${resize((width) => Plot.plot({
-    width, height: 320, marginBottom: 50, style: {fontSize: "12px"},
+    width, height: 320, marginBottom: 55, style: textStyle,
+    ariaLabel: "Figure 2. Grouped bar chart of median improvement percent by event, women and men",
+    ariaDescription: "Men's median is higher than women's in all 14 events. The 1000 free is the only event below zero for both. Full values are in the table below the chart.",
     fx: {label: null, tickRotate: -35},
     x: {axis: null, domain: ["Women", "Men"]},
     y: {label: "↑ Median improvement % (training set)", grid: true},
@@ -176,7 +207,31 @@ const byEvent = [
   }))}
 </div>
 
-**Figure 2.** Median improvement by event and sex, training classes. Men's median improvement is higher than women's in every event, often about twice as large (100 back: men +2.4%, women +0.9%). The 1000 free is the only event where the typical swimmer got slower. These are differences in this sample, not explained causes.
+**Figure 2.** Median improvement by event and sex, training classes. In each pair, **the left bar is women and the right bar is men**. Men's median improvement is higher than women's in every event, often about twice as large (100 back: men +2.4%, women +0.9%). The 1000 free is the only event where the typical swimmer got slower. These are differences in this sample, not explained causes.
+
+<details>
+<summary>Data for Figure 2</summary>
+
+| Event | Women | Men |
+|---|---:|---:|
+| 50 free | 1.41 | 2.52 |
+| 100 free | 0.78 | 1.93 |
+| 200 free | 0.65 | 1.02 |
+| 500 free | 0.81 | 1.25 |
+| 1000 free | −1.11 | −0.89 |
+| 1650 free | 0.88 | 1.06 |
+| 100 back | 0.85 | 2.44 |
+| 200 back | 0.91 | 2.09 |
+| 100 breast | 1.06 | 2.55 |
+| 200 breast | 1.38 | 2.84 |
+| 100 fly | 0.91 | 2.29 |
+| 200 fly | 0.95 | 1.94 |
+| 200 IM | 1.10 | 2.06 |
+| 400 IM | 0.92 | 1.71 |
+
+Median improvement %, training classes (2014–2020 graduates).
+
+</details>
 
 ```js
 const byDivision = [
@@ -189,21 +244,40 @@ const byDivision = [
 ];
 ```
 
+<span id="q4-figure-3"></span>
+
 <div class="card">
   ${resize((width) => Plot.plot({
-    width, height: 260, marginLeft: 150, marginRight: 50, style: {fontSize: "12px"},
-    x: {domain: [0, 100], label: "Share who beat their high-school best (%) →", percent: true, grid: true},
+    width, height: 260, marginLeft: 160, marginRight: 50, style: textStyle,
+    ariaLabel: "Figure 3. Bar chart of the share of swimmers who beat their high-school best, by division and sex",
+    ariaDescription: "D1 women 61 percent, D1 men 73 percent, D2 women 61 percent, D2 men 67 percent, D3 women 52 percent, D3 men 60 percent.",
+    x: {domain: [0, 100], label: "Share who beat their high-school best (%) →", percent: true, grid: true, labelAnchor: "center", labelOffset: 40}, marginBottom: 48,
     y: {label: null, domain: byDivision.map((d) => d.group)},
     color: sexColor,
     marks: [
       Plot.barX(byDivision, {y: "group", x: "share", fill: "sex"}),
       Plot.text(byDivision, {y: "group", x: "share", text: (d) => `${Math.round(d.share * 100)}%`, dx: 4, textAnchor: "start", fill: "currentColor"}),
-      Plot.ruleX([50], {strokeDasharray: "4,4", stroke: "gray"})
     ]
   }))}
 </div>
 
 **Figure 3.** Share of swimmers who beat their high-school best, by division and sex (training classes). Each swimmer counts once, in their best high-school event; n = swimmers. More than half beat it in every group, men more often than women. D3 women are lowest (52%). D2 women are only 85 swimmers, so their bar is the least certain. Division differences also reflect who chooses each division, so they aren't effects of the division itself.
+
+<details>
+<summary>Data for Figure 3</summary>
+
+| Division | Sex | Swimmers | Beat high-school best |
+|---|---|---:|---:|
+| D1 | Women | 2,708 | 60.7% |
+| D1 | Men | 2,393 | 73.3% |
+| D2 | Women | 85 | 61.2% |
+| D2 | Men | 171 | 67.3% |
+| D3 | Women | 157 | 52.2% |
+| D3 | Men | 346 | 60.4% |
+
+One event per swimmer (their best high-school event), training classes.
+
+</details>
 
 ```js
 const calib = [
@@ -214,10 +288,14 @@ const calib = [
 ];
 ```
 
+<span id="q4-figure-4"></span>
+
 <div class="card">
   ${resize((width) => Plot.plot({
-    width: Math.min(width, 520), height: 380, style: {fontSize: "12px"}, grid: true,
-    x: {label: "Predicted improvement % (group average) →"},
+    width: Math.min(width, 520), height: 380, style: textStyle, grid: true,
+    ariaLabel: "Figure 4. Scatter plot of predicted against actual improvement for 10 groups of test swimmers",
+    ariaDescription: "The 10 points lie close to the diagonal line where predicted equals actual. The top groups fall slightly below it: predicted 2.25 vs actual 1.81, and predicted 4.25 vs actual 3.80.",
+    x: {label: "Predicted improvement % (group average) →", labelAnchor: "center", labelOffset: 40}, marginBottom: 48,
     y: {label: "↑ Actual improvement % (group average)"},
     marks: [
       Plot.line([[-1.5, -1.5], [4.4, 4.4]], {stroke: "gray", strokeDasharray: "4,4"}),
@@ -227,6 +305,28 @@ const calib = [
 </div>
 
 **Figure 4.** Predicted against actual improvement on the test set. We sorted the 9,474 test pairs by predicted improvement and split them into 10 equal groups; each dot is one group's average prediction and average actual result. Dots on the dashed line mean the predictions are right on average. They follow the line closely, so swimmers predicted to improve more really did improve more *as a group*; the top groups fall a little below it, so the model overpredicts the biggest improvements. For one swimmer, the typical miss is still 2.2 points.
+
+<details>
+<summary>Data for Figure 4</summary>
+
+| Group (lowest to highest prediction) | Predicted % | Actual % |
+|---:|---:|---:|
+| 1 | −1.40 | −1.17 |
+| 2 | −0.34 | −0.12 |
+| 3 | 0.16 | 0.57 |
+| 4 | 0.50 | 0.56 |
+| 5 | 0.79 | 0.73 |
+| 6 | 1.09 | 1.04 |
+| 7 | 1.40 | 1.12 |
+| 8 | 1.73 | 1.37 |
+| 9 | 2.25 | 1.81 |
+| 10 | 4.25 | 3.80 |
+
+Average predicted and actual improvement in each tenth of the 9,474 test pairs.
+
+</details>
+
+<span id="q4-table-6"></span>
 
 | Group | Test pairs | MAE | Bias (predicted − actual) |
 |---|---:|---:|---:|
@@ -241,7 +341,7 @@ const calib = [
 
 ## Interpretation and limitations
 
-**What the results show.** High-school information predicts college improvement **modestly**: every model beats the baseline, but the typical miss is about 2.2 percentage points. For a swimmer predicted to improve 1.5%, anything from slightly slower to about 4% faster is ordinary. The model is useful for describing groups (Figure 4), not for judging one recruit.
+**What the results show.** High-school information predicts college improvement **modestly**: every model beats the baseline, but the typical miss is about 2.2 percentage points. For a swimmer predicted to improve 1.5%, anything from slightly slower to about 4% faster is ordinary. The model is useful for describing groups ([Figure 4](#q4-figure-4)), not for judging one recruit.
 
 **What they don't show.** Nothing here is causal. A feature that adds little to these models may still be related to improvement; our models simply didn't detect a strong relationship.
 
@@ -252,8 +352,10 @@ const calib = [
 | High-school performance predicts college improvement | **Weakly supported**: test R² 0.19 |
 | Swimmers still improving late in high school improve more in college | **Not clearly supported**: trajectory features alone reach R² 0.06–0.07 |
 | Faster high-school swimmers improve less | **Observed** (median improvement by speed quarter, slowest to fastest: 2.58%, 1.20%, 0.85%, 0.85%) but **untestable as a cause**: part of it is regression to the mean, since an unusually good high-school best tends to be followed by a more typical result |
-| One swimmer's events can be treated as separate rows | **Mostly supported**: grouped and ungrouped cross-validation give almost the same R² (Table 7) |
-| Newer classes behave like older ones | **Partly contradicted**: cross-validated R² 0.239, test R² 0.188, and a random split gives 0.240 (Table 7) |
+| One swimmer's events can be treated as separate rows | **Mostly supported**: grouped and ungrouped cross-validation give almost the same R² ([Table 7](#q4-table-7)) |
+| Newer classes behave like older ones | **Partly contradicted**: cross-validated R² 0.239, test R² 0.188, and a random split gives 0.240 ([Table 7](#q4-table-7)) |
+
+<span id="q4-table-7"></span>
 
 | Check | Result |
 |---|---|
@@ -266,9 +368,9 @@ const calib = [
 
 **What could make these results wrong.**
 
-- **The ±15% cut-off.** R² rises from 0.14 to 0.25 as more extreme rows are kept, but RMSE gets *worse* (2.74 to 2.91). Keeping likely errors raises R² without making the model better, so the R² we report depends on this choice (Table 7).
+- **The ±15% cut-off.** R² rises from 0.14 to 0.25 as more extreme rows are kept, but RMSE gets *worse* (2.74 to 2.91). Keeping likely errors raises R² without making the model better, so the R² we report depends on this choice ([Table 7](#q4-table-7)).
 - **Newer classes are harder.** A random split looks easier (0.240) than predicting new classes (0.188), so a random split would have overstated how well this works.
-- **Unfinished careers.** The 2022 class is overpredicted (Table 6).
+- **Unfinished careers.** The 2022 class is overpredicted ([Table 6](#q4-table-6)).
 - **COVID.** The 2020–21 season was cancelled or cut short for many teams, during the college careers of the 2017–2020 classes. Median improvement is about 2.2% for the 2014–2015 classes but about 1% for 2017–2020.
 - **Survivors only.** Swimmers who quit or changed events aren't in the data.
 - **Linking errors.** Swimmers were matched to SwimCloud by name and verified with an exact race time (Data); a few wrong or merged profiles may remain. College bests rely on SwimCloud's college-meet tags, not official NCAA records.
