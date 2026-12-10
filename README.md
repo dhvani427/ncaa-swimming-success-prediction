@@ -10,9 +10,9 @@ This project explores whether high-school swimming performance can predict futur
 2. D1 Championship qualification
 3. College best time in the primary event
 4. College improvement
-6. Whether club and region add to D1 prediction
+5. Whether club and region add to D1 prediction
 
-Question 5 (development patterns) from the proposal was dropped. The report is a website in `site/`, and the analysis is in Google Colab notebooks in `notebooks/`.
+The report is a website in `site/`, and the analysis is in Google Colab notebooks in `notebooks/`.
 
 ## Data Sources
 
@@ -26,7 +26,7 @@ Question 5 (development patterns) from the proposal was dropped. The report is a
 notebooks/
   scraping/nisca_scraper.ipynb   Downloads the NISCA All-America lists (2011–2022) and cleans them into one table.
   master_data.ipynb              Loads the linked data, feature engineering, and Questions 1–4.
-  q6_club_region.ipynb           Question 6: do high-school club and region add to D1 prediction beyond performance?
+  q5_club_region.ipynb           Question 5: do high-school club and region add to D1 prediction beyond performance?
 explorations/                    Code for approaches we tried and dropped (see its README).
 data/
   raw/usa_swimming/              USA Swimming Top Times, ages 14–18, seasons 2016–2022 (98,000 rows).
@@ -36,8 +36,8 @@ data/
     usaswimming_hs_top_times_2016_2022_with_college.csv   one swim, with the swimmer's college outcome (98,000 × 47)
     swimmers_college.csv                                  one swimmer: SwimCloud match and college outcome (15,130 × 115)
     event_bests.csv                                       one swimmer in one event: HS bests by grade, college best (57,566 × 27)
-    swimmer_data_combined.csv                             one swimmer: all sources joined; used by Q1, Q2, Q6 (15,130 × 129)
-    event_data_combined.csv.gz                            one swimmer in one event: all sources joined; used by Q3, Q4, Q6 (57,566 × 155)
+    swimmer_data_combined.csv                             one swimmer: all sources joined; used by Q1, Q2, Q5 (15,130 × 129)
+    event_data_combined.csv.gz                            one swimmer in one event: all sources joined; used by Q3, Q4, Q5 (57,566 × 155)
 tools/deidentify.py              Writes copies of all data without names, clubs, schools, or profile links (for submission).
 site/                            The report website (Observable Framework).
 requirements.txt                 Python libraries the notebooks need.
@@ -53,7 +53,7 @@ All notebooks were run in **Google Colab**, which has every library in `requirem
 2. **USA Swimming scraping and SwimCloud linking** → produce `data/raw/usa_swimming/` and every file in `data/processed/`.
    _TODO: this code is not in the repo yet; add it to `notebooks/scraping/`._
 3. **`notebooks/master_data.ipynb`**: run top to bottom. It loads the processed tables, engineers features, then answers Questions 1–4.
-4. **`notebooks/q6_club_region.ipynb`**: run top to bottom for Question 6.
+4. **`notebooks/q5_club_region.ipynb`**: run top to bottom for Question 5.
 
 Steps 3 and 4 only need the files in `data/processed/`, so you can skip the scraping steps (which took about 36 hours).
 
@@ -95,7 +95,7 @@ Notebook exports for the site, such as predictions and metric tables, go in `sit
 | 1. Title, 2. Introduction | `site/src/index.md` |
 | 3. Data | `site/src/data.md` |
 | 4. Exploratory Data Analysis | `site/src/eda.md` |
-| 5. Predictive questions | `site/src/q1-d1-participation.md`, `q2-ncaa-qualification.md`, `q3-collegiate-times.md`, `q4-collegiate-improvement.md`, `q6-club-region.md` |
+| 5. Predictive questions | `site/src/q1-d1-participation.md`, `q2-ncaa-qualification.md`, `q3-collegiate-times.md`, `q4-collegiate-improvement.md`, `q5-club-region.md` |
 | 6. Ground truth | `site/src/ground-truth.md` |
 | 7. Decisions and reflection | `site/src/decisions.md` |
 | 8. Discussion and conclusions | `site/src/discussion.md` |

@@ -14,7 +14,7 @@ export default {
         {name: "Q2 · D1 Championship Qualification", path: "/q2-ncaa-qualification"},
         {name: "Q3 · Collegiate Best Times", path: "/q3-collegiate-times"},
         {name: "Q4 · Collegiate Improvement", path: "/q4-collegiate-improvement"},
-        {name: "Q6 · Club & Region", path: "/q6-club-region"}
+        {name: "Q5 · Club & Region", path: "/q5-club-region"}
       ]
     },
     {name: "Ground Truth", path: "/ground-truth"},

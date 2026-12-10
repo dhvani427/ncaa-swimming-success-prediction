@@ -1,14 +1,14 @@
 ---
-title: Q6 · Club & Region
+title: Q5 · Club & Region
 ---
 
-# Q6 · Club & Region
+# Q5 · Club & Region
 
 > Do a swimmer's high-school club and region help predict D1 participation beyond their individual swimming performance?
 >
 > _Classification · target `competed_ncaa_d1` · metric: balanced accuracy_
 
-<!-- New since the proposal (replaces dropped Q5, development patterns). Explain under "Question" and in Decisions. -->
+<!-- New since the proposal. Explain under "Question" and in Decisions. -->
 
 ## Question
 

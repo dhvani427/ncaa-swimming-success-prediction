@@ -37,6 +37,4 @@ Each member of our team took on one or more of the predictive questions, compari
 2. [Q2 · D1 Championship Qualification](./q2-ncaa-qualification): among D1 swimmers, who qualifies for the D1 NCAA Championships?
 3. [Q3 · Collegiate Best Times](./q3-collegiate-times): how fast will they swim their primary event in college?
 4. [Q4 · Collegiate Improvement](./q4-collegiate-improvement): how much, if at all, do they improve on their high-school best?
-5. [Q6 · Club & Region](./q6-club-region): do club and region add anything beyond individual performance?
-
-Q5 (development patterns: early peakers vs. late bloomers) from our proposal was dropped; see [Decisions & Reflection](./decisions).
+5. [Q5 · Club & Region](./q5-club-region): do club and region add anything beyond individual performance?

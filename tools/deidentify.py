@@ -11,7 +11,7 @@ Removed: swimmer names, SwimCloud profile IDs/URLs, match evidence, clubs, high
 schools, cities, college teams, and meet names (which often contain club names).
 Kept: the random `identity_id`, gender, graduation year, region (LSC/state), events,
 times, FINA points, college division/conference, and all modeling targets.
-Note: Q6's club features cannot be rebuilt from these copies; region (LSC) can.
+Note: Q5's club features cannot be rebuilt from these copies; region (LSC) can.
 """
 import csv
 import gzip
