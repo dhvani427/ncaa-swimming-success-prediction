@@ -25,8 +25,18 @@ _Can a swimmer's high-school performance and improvement trajectory predict thei
 <!-- Rough draft. Keep the facts that are already true (sources, question list), fill in the
      [TBD] parts, and rewrite the whole section at the end once results are final. -->
 
-This project asks whether what a swimmer does in high school (their times, rankings, and how quickly they improve) can help predict what happens once they reach college swimming. We look at several different outcomes: whether a swimmer competes in NCAA Division I, whether they qualify for the NCAA Championships, how fast their best college times are, whether they keep improving after high school, and whether different development patterns, such as early peakers and late bloomers, lead to different results. [TBD: add why these questions interested us.]
+This project asks whether what a swimmer does in high school (their times, rankings, and how quickly they improve) can help predict what happens once they reach college swimming. We look at several different outcomes: whether a swimmer competes in NCAA Division I, whether they qualify for the NCAA Championships, how fast their best college times are, whether they keep improving after high school, and whether a swimmer's club and region add anything beyond their own performance. [TBD: add why these questions interested us.]
 
 To study this, we bring together three sources: NISCA High School All-America records, USA Swimming historical times and rankings, and SwimCloud swimmer profiles and collegiate outcomes. [TBD: how many swimmers and years the data covers, and how swimmers were matched across sources.] All of the data shown in this report has had identifying information removed.
 
 Each member of our team took on one or more of the predictive questions, comparing several modeling approaches against a simple baseline. [TBD: a short, plain-language summary of what we found, to be written only after the final results are confirmed. Results are still pending.]
+
+## Questions
+
+1. [Q1 · D1 Participation](./q1-d1-participation): will a top high-school swimmer compete in Division I?
+2. [Q2 · D1 Championship Qualification](./q2-ncaa-qualification): among D1 swimmers, who qualifies for the D1 NCAA Championships?
+3. [Q3 · Collegiate Best Times](./q3-collegiate-times): how fast will they swim their primary event in college?
+4. [Q4 · Collegiate Improvement](./q4-collegiate-improvement): how much, if at all, do they improve on their high-school best?
+5. [Q6 · Club & Region](./q6-club-region): do club and region add anything beyond individual performance?
+
+Q5 (development patterns: early peakers vs. late bloomers) from our proposal was dropped; see [Decisions & Reflection](./decisions).

@@ -6,7 +6,10 @@ title: Q3 · Collegiate Best Times
 
 > Can we predict a swimmer's best NCAA time in their primary event from their high-school best times, improvement rate, and event specialization?
 >
-> _Regression_
+> _Regression · target: college best in the primary event, in FINA points · metric: RMSE_
+
+<!-- Changed since the proposal: target measured in FINA points (comparable across events and genders) instead of seconds; population is all NCAA divisions (D1–D3). Explain under "Question". -->
+
 
 ## Question
 

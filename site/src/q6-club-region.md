@@ -1,12 +1,14 @@
 ---
-title: Q5 · Development Patterns
+title: Q6 · Club & Region
 ---
 
-# Q5 · Development Patterns
+# Q6 · Club & Region
 
-> Do development patterns, such as early peakers versus late bloomers, affect NCAA Division I swimming performance?
+> Do a swimmer's high-school club and region help predict D1 participation beyond their individual swimming performance?
 >
-> _TBD_
+> _Classification · target `competed_ncaa_d1` · metric: balanced accuracy_
+
+<!-- New since the proposal (replaces dropped Q5, development patterns). Explain under "Question" and in Decisions. -->
 
 ## Question
 

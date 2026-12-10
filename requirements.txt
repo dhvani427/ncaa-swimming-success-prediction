@@ -1,0 +1,14 @@
+# Python libraries used by the notebooks in notebooks/.
+# The notebooks were written and run in Google Colab, which already has all of these
+# installed (google.colab is Colab-only). To run locally instead:
+#   python -m venv .venv
+#   .venv\Scripts\activate        (Windows)   |   source .venv/bin/activate   (Mac/Linux)
+#   pip install -r requirements.txt jupyter
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+altair>=5.0
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0          # used by pandas.read_html in the NISCA scraper
+gdown>=5.0         # downloads shared Drive files in master_data.ipynb

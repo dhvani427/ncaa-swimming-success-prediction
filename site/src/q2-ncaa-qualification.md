@@ -1,12 +1,15 @@
 ---
-title: Q2 · NCAA Championship Qualification
+title: Q2 · D1 Championship Qualification
 ---
 
-# Q2 · NCAA Championship Qualification
+# Q2 · D1 Championship Qualification
 
-> Can we predict whether a swimmer will qualify for the NCAA Championships at any point in their college career based on their high-school performance?
+> Among swimmers who competed in Division I, can we predict who will qualify for the D1 NCAA Championships in an individual event at least once, based on their high-school performance?
 >
-> _Classification_
+> _Classification · target `made_d1_champs` · metric: F1 for "qualified"_
+
+<!-- Changed since the proposal: population narrowed to D1 swimmers and target to D1 Championships; "any NCAA division" is now a robustness check. Explain under "Question". -->
+
 
 ## Question
 

@@ -4,9 +4,12 @@ title: Q4 · Collegiate Improvement
 
 # Q4 · Collegiate Improvement
 
-> Can we predict whether a swimmer will improve upon their high-school personal best during their NCAA Division I career based on their high-school performance and improvement trajectory?
+> Can we predict how much a swimmer will improve on their high-school personal best in college, and whether they improve at all, based on their high-school performance and improvement trajectory?
 >
-> _Classification_
+> _Regression (`improvement_pct`, RMSE) and classification (improved yes/no)_
+
+<!-- Changed since the proposal: main target is now improvement % (regression), with improved yes/no as a second approach; population is all NCAA divisions (D1–D3). Explain under "Question". -->
+
 
 ## Question
 

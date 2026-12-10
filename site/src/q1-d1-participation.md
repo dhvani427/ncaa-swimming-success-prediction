@@ -4,9 +4,12 @@ title: Q1 · NCAA Division I Participation
 
 # Q1 · NCAA Division I Participation
 
-> Can we predict whether a NISCA All-American will go on to compete in NCAA Division I, based on their high-school best times, national ranking, improvement rate, and number of All-America events?
+> Can we predict whether a top high-school swimmer will go on to compete in NCAA Division I, based on their high-school best times, national ranking, improvement rate, and NISCA All-America record?
 >
-> _Classification_
+> _Classification · target `competed_d1` · metric: macro F1_
+
+<!-- Changed since the proposal: population widened from NISCA All-Americans to all linked swimmers; All-Americans-only is now a robustness check. Explain under "Question". -->
+
 
 ## Question
 
