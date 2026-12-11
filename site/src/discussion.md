@@ -41,6 +41,8 @@ A coach could skip the models entirely and rank recruits by their best times. We
 
 **For college times and improvement, the models do add something.** In Q3, the random forest explained more than "high-school best plus the average change" (R² 0.53 vs. 0.38); Q3's importance checks show that high-school speed dominates and that how a swimmer was improving adds a little, but they don't split the gain any further. In Q4, speed alone explained R² 0.06, speed plus trajectory features (how fast a swimmer was improving, and whether their best came as a senior) 0.15, and all features 0.19. The gains are real but modest.
 
+**Beyond speed, how a swimmer was improving in high school added little on average** ([Q1](./q1-d1-participation), [Q5](./q5-club-region)), though it helped somewhat for NCAA qualification ([Q2](./q2-ncaa-qualification)) and college improvement ([Q4](./q4-collegiate-improvement)). The most useful trajectory signal was whether a swimmer's senior year fell short of their best ([Q3](./q3-collegiate-times)'s second most important feature). A fast rate of high-school improvement did not identify swimmers who would keep improving in college (Q4, Q3).
+
 ### Patterns that repeat across questions
 
 1. **Speed does most of the work.** In Q1, improvement trend, versatility and All-America status added little on top of speed. In Q3, shuffling the speed features made the model worse than guessing the average, while improvement trend came a distant second and All-America status added nothing measurable. In Q5, club and region added nothing consistent. In Q4, other features added to speed (0.06 to 0.19), but trajectory features alone predicted little (R² about 0.06–0.07), so we can't credit any single group.
