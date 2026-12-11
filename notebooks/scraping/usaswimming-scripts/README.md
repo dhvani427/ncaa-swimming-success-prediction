@@ -31,4 +31,4 @@ They are not Python. Each is pasted into the browser's developer console on a `d
 
 `python notebooks/scraping/usaswimming-scripts/combine.py --check` recomputes the two added columns from the committed raw file and confirms they match.
 
-The raw file holds swimmers' names and clubs. It stays in this private repo; the website only shows aggregates and `identity_id`s.
+The collected file holds swimmers' names and clubs, so the copy committed here is de-identified by `tools/deidentify.py` (names become pseudonyms, clubs become codes, meet names become a meet type). The website only shows aggregates and `identity_id`s.

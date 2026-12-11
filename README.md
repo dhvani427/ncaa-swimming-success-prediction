@@ -43,7 +43,7 @@ data/
     event_bests.csv                                       one swimmer in one event: HS bests by grade, college best (57,566 × 27)
     swimmer_data_combined.csv                             one swimmer: all sources joined; used by Q1, Q2, Q5 (15,130 × 129)
     event_data_combined.csv.gz                            one swimmer in one event: all sources joined; used by Q3, Q4, Q5 (57,566 × 155)
-tools/deidentify.py              Writes copies of all data without names, clubs, schools, or profile links (for submission).
+tools/deidentify.py              Writes the de-identified data/ files from the originals (see Privacy).
 site/                            The report website (Observable Framework).
 requirements.txt                 Python libraries the notebooks need.
 ```
@@ -77,9 +77,10 @@ The second line is for Windows; on Mac or Linux use `source .venv/bin/activate`.
 
 ## Privacy
 
-- `data/` contains swimmer names because names are the only way to link records across sources. The repo is private.
-- **Never put names, clubs, schools, or SwimCloud IDs or URLs in `site/src/data/`.** That folder is published on the website. Identify swimmers only by `identity_id`.
-- Before submitting, run `python tools/deidentify.py` and submit `data/deidentified/` instead of `data/`.
+- **The files in `data/` are de-identified.** This repo is public, so names are replaced by pseudonyms (`Swimmer KQBD`), clubs and college teams by codes (`club_0001`, `team_0001`; `Unattached` is kept), and meet names by a meet type. SwimCloud IDs and links, NISCA names and schools, and the verifying-swim evidence are removed. Every analysis in the report gives the same results on these files (Q5's club model with C = 10 differs in the third decimal; the page doesn't report it).
+- The original files, with names, are needed only to rerun the linking. They are **not committed**: keep them in `data/original/` (git-ignored) and rebuild `data/` with `python tools/deidentify.py`.
+- The scraping and linking steps below write the original files; point their output at `data/original/` and then run `tools/deidentify.py`.
+- **Never put names, clubs, schools, or SwimCloud IDs or URLs in `site/src/data/` or in saved notebook outputs.** The website and the notebooks are public. Identify swimmers only by `identity_id`.
 
 ## The website
 

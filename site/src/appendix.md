@@ -6,7 +6,7 @@ title: Appendix
 
 ## Data dictionaries
 
-These are the datasets we built. Columns that identify a person (names, clubs, schools, meet names, college team names, SwimCloud IDs and links) exist only in our private repository and are removed by `tools/deidentify.py` from any copy we share.
+These are the datasets we built. In the copies in our repository, columns that identify a person are de-identified by `tools/deidentify.py`: names become pseudonyms (`Swimmer KQBD`), clubs and college teams become codes (`club_0001`, `team_0001`), meet names become a meet type, and SwimCloud IDs and links are removed. The same name, club or team gets the same code in every file, so every analysis gives the same results.
 
 FINA points, used throughout, put times from different events on one scale: points = 1000 × (base time ÷ time)³, so faster times score higher. SwimCloud provides them for most swims; for the rest we computed them from a base time per gender and event, calibrated from swims that had points.
 
@@ -25,14 +25,14 @@ One row per swim on a top-100 list: one swimmer's best time in one event, season
 | `course` | text | Always `SCY` (short course yards). |
 | `age_filter` | integer | The age list the row comes from, 14–18. |
 | `rank_in_age` | integer | Place on that age list, 1–100. |
-| `name` | text | Swimmer's name. |
+| `name` | text | Swimmer's name (a pseudonym in our repository). |
 | `age` | integer | Swimmer's age at the swim. |
 | `lsc` | text | Local Swimming Committee (USA Swimming region), e.g. `CA`. `US` appears for unattached swimmers. |
-| `club` | text | Club, or `Unattached`. |
+| `club` | text | Club (a code in our repository), or `Unattached`. |
 | `time` | text | Time as shown, e.g. `1:45.32`. |
 | `relay_leadoff` | true/false | Swum as the first leg of a relay. |
 | `time_standard` | text | Highest USA Swimming standard met, e.g. `Winter Jrs`, `AAAA`, `Futures`. |
-| `meet` | text | Meet name. |
+| `meet` | text | Meet name (in our repository, the meet type: NCAA or college conference, championship or invitational, or other). |
 | `team_usa_eligible` | Yes/No | Eligible to represent the U.S. |
 | `time_seconds` | number | `time` in seconds. |
 | `rank_hs` | integer | Rank of the time among all ages 14–18 in the same season, gender and event, 1–500. |
@@ -49,11 +49,11 @@ One row per swimmer identity. 15,130 rows × 129 columns. Used by Q1, Q2 and Q5.
 |---|---|---:|
 | **Identity** | | |
 | `identity_id` | Our ID for one swimmer, built from normalized name, gender and birth year. | 0 |
-| `name`, `name_key` | Name, and the lowercase name without accents or punctuation used for matching. | 0 |
+| `name`, `name_key` | Name, and the lowercase name without accents or punctuation used for matching (pseudonyms in our repository). | 0 |
 | `gender` | Female or Male. | 0 |
 | `merged_identity` | This ID absorbed duplicate IDs for the same person (86 duplicates merged). | 0 |
 | **From USA Swimming** | | |
-| `usa_lscs`, `usa_clubs` | Every LSC and club the swimmer appears under. | 0 |
+| `usa_lscs`, `usa_clubs` | Every LSC and club (coded) the swimmer appears under. | 0 |
 | `usa_seasons`, `usa_ages` | Seasons and ages with a top-100 swim. | 0 |
 | `usa_n_rows`, `usa_n_events` | Number of top-100 rows and distinct events. | 0 |
 | `usa_best_rank_hs` | Best `rank_hs` (1–500) across all rows. | 0 |
@@ -62,7 +62,7 @@ One row per swimmer identity. 15,130 rows × 129 columns. Used by Q1, Q2 and Q5.
 | `latest_lsc`, `latest_club` | LSC and club on the swimmer's most recent dated high-school swim. Missing if any high-school swim was undated or the latest date had two clubs. | 5,340 / 5,350 |
 | **SwimCloud match** | | |
 | `match_status` | `time_verified`, `attribute_match`, `ambiguous_or_unverified` or `not_found` (see [Data](./data)). | 0 |
-| `swimcloud_id`, `swimcloud_url`, `match_evidence` | The matched profile, and the swim that verified it. | 1,007+ |
+| `swimcloud_id`, `swimcloud_url`, `match_evidence` | The matched profile, and the swim that verified it (empty in our repository). | 1,007+ |
 | `n_search_candidates`, `search_saturated` | Number of SwimCloud profiles the search found, and whether a search returned the maximum 10 (so the right profile might have been cut off). | 0 |
 | `swimcloud_id_shared` | Two of our identities matched the same profile. | 0 |
 | `sc_gradhs`, `sc_gradcollege`, `sc_state`, `sc_country` | High-school and college graduation years, state and country listed on the profile. | 1,192+ |
@@ -74,7 +74,7 @@ One row per swimmer identity. 15,130 rows × 129 columns. Used by Q1, Q2 and Q5.
 | `n_college_swims_before_cutoff` | College-team swims dated before `hs_cutoff` (a data-quality check). | 1,007 |
 | **College outcome** | | |
 | `competed_college` | Has at least one college-team swim after `hs_cutoff`. | 1,007 |
-| `college_team`, `college_team_id`, `college_teams_all` | Main college team (the one with the most swims) and all college teams. | 2,853+ |
+| `college_team`, `college_team_id`, `college_teams_all` | Main college team (the one with the most swims) and all college teams (coded). | 2,853+ |
 | `n_college_teams` | Number of college teams. | 1,007 |
 | `college_division` | Main team's division: `D1`, `D2`, `D3`, `NAIA`, `NJCAA`, or missing if unknown. | 2,939 |
 | `college_division_source` | Where the division came from: the team page, NCAA Championship results, or D1 conference meets. | 2,853 |
@@ -114,17 +114,17 @@ One row per swimmer per event the swimmer swam. 57,566 rows × 155 columns. Used
 |---|---|---:|
 | `event`, `distance`, `stroke`, `dist_group` | The event, e.g. `200 FL`, 200, `FL`, `middle`. | 0 |
 | `n_hs_swims`, `n_college_swims_event` | Legal individual swims in this event in high school and in college. | 0 |
-| `hs_pb_seconds`, `hs_pb_date`, `hs_pb_meet` | High-school best time, its date, and meet. | 2,086 |
+| `hs_pb_seconds`, `hs_pb_date`, `hs_pb_meet` | High-school best time, its date, and meet (meet type in our repository). | 2,086 |
 | `hs_pb_fina`, `hs_pb_fina_source` | FINA points of the high-school best, and whether SwimCloud gave them or we computed them. | 2,086 |
 | `hs_pb_grade` | Grade (9–12) the high-school best was set in. | 3,430 |
 | `hs_pb_grade9` … `hs_pb_grade12` | Best time in each grade's school year (August 1 to July 31). | 8,388–11,021 |
 | `senior_pb_seconds` | Same as `hs_pb_grade12`. | 10,593 |
 | `hs_trend_pct_per_year` | Slope of best time against grade, as % of the earliest time per year. Positive = getting faster. Needs at least two grades. | 5,180 |
-| `college_pb_seconds`, `college_pb_date`, `college_pb_meet`, `college_pb_fina` | College best time, date, meet and FINA points. | 12,592 |
+| `college_pb_seconds`, `college_pb_date`, `college_pb_meet`, `college_pb_fina` | College best time, date, meet (meet type in our repository) and FINA points. | 12,592 |
 | `improvement_pct` | 100 × (high-school best − college best) ÷ high-school best. Positive = faster in college. **The Q4 target.** | 14,668 |
 | `improved_in_college` | College best is faster than high-school best. | 14,668 |
 | `hs_event_rank` | Rank of this event among the swimmer's events by high-school FINA points (1 = primary event). | 5,846 |
-| `swimcloud_id_event`, `swimcloud_id_swimmer` | SwimCloud IDs. | 0 |
+| `swimcloud_id_event`, `swimcloud_id_swimmer` | SwimCloud IDs (empty in our repository). | 0 |
 
 **Table 3.** Event columns of the swimmer-event dataset. Relay legs, disqualified swims and flagged swims are excluded from every best time.
 
