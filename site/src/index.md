@@ -29,8 +29,8 @@ Each member of our team took on one or more of the predictive questions, compari
 
 - **D1 participation and NCAA qualification** are predictable well above the baseline, but sorting swimmers by their best times did about as well as our models.
 - **College best times** are predictable (R² 0.53), and here the models clearly beat a rule based on high-school speed alone (R² 0.38).
-- **College improvement** is hard to predict (R² 0.19). Speed alone explains very little of it (0.06); trajectory features add some.
-- **Beyond speed, how a swimmer was improving in high school added little on average.** The most useful trajectory signal was whether a swimmer's senior year fell short of their best, and a fast rate of improvement did not identify who would keep improving in college.
+- **College improvement** is hard to predict (R² 0.19). Speed alone (R² 0.06) or trajectory alone (0.07) explains very little; all the features together reach 0.19.
+- **Beyond speed, how a swimmer was improving in high school added little on average.** The most useful trajectory signal was whether a swimmer's senior year fell short of their best (Q3's most important feature beyond speed), and a fast rate of improvement did not identify who would keep improving in college.
 - **Club and region** added nothing consistent beyond a swimmer's own performance.
 
 None of these results are causal. The [Discussion & Conclusions](./discussion) page brings them together.

@@ -28,7 +28,7 @@ Each row is one swimmer. We built the table from the event-level file `event_dat
 |---|---|
 | In the USA Swimming top-times lists and searched on SwimCloud | 15,130 |
 | …SwimCloud profile confirmed by matching swim times (`time_verified`) | 13,792 |
-| …not a suspected merged profile (118 removed) and with a high-school best time | 13,254 |
+| …not a suspected merged profile (106 removed) and with a high-school best time | 13,254 |
 | …graduated high school in 2022 or earlier, so they've had time to swim in college | 9,748 |
 | …with a high-school improvement trend (needs 2+ graded swims; 119 dropped) | **9,629** |
 

@@ -1,3 +1,5 @@
+Live report: https://dhvani427.github.io/ncaa-swimming-success-prediction/
+
 # From Pool Deck to D1: Predicting NCAA Swimming Success
 
 **Team Data Divers** · DATA 3301, Cal Poly, Fall 2026
