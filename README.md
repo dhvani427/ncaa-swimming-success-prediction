@@ -25,6 +25,7 @@ The report is a website in `site/`, and the analysis is in Google Colab notebook
 ```
 notebooks/
   scraping/nisca_scraper.ipynb   Downloads the NISCA All-America lists (2011–2022) and cleans them into one table.
+  eda.py                         Exploratory data analysis for the EDA page; writes aggregates to site/src/data/eda.json.
   master_data.ipynb              Loads the linked data, feature engineering, and Questions 1–4.
   q5_club_region.ipynb           Question 5: do high-school club and region add to D1 prediction beyond performance?
 explorations/                    Code for approaches we tried and dropped (see its README).
@@ -52,10 +53,11 @@ All notebooks were run in **Google Colab**, which has every library in `requirem
 1. **`notebooks/scraping/nisca_scraper.ipynb`** → produces `data/raw/nisca/`.
 2. **USA Swimming scraping and SwimCloud linking** → produce `data/raw/usa_swimming/` and every file in `data/processed/`.
    _TODO: this code is not in the repo yet; add it to `notebooks/scraping/`._
-3. **`notebooks/master_data.ipynb`**: run top to bottom. It loads the processed tables, engineers features, then answers Questions 1–4.
-4. **`notebooks/q5_club_region.ipynb`**: run top to bottom for Question 5.
+3. **`python notebooks/eda.py`** (from the repo root; needs pandas and numpy). It reruns the exploratory analysis on `data/` and writes the numbers the EDA page shows.
+4. **`notebooks/master_data.ipynb`**: run top to bottom. It loads the processed tables, engineers features, then answers Questions 1–4.
+5. **`notebooks/q5_club_region.ipynb`**: run top to bottom for Question 5.
 
-Steps 3 and 4 only need the files in `data/processed/`, so you can skip the scraping steps (which took about 36 hours).
+Steps 3–5 only need the files in `data/processed/`, so you can skip the scraping steps (which took about 36 hours).
 
 > **Known gap:** the second "Question 3" section of `master_data.ipynb` reads `event_best.csv` and `people.csv` from the Colab working folder. Those files aren't in `data/`. Either add them, or point that section at `event_bests.csv` / `swimmers_college.csv`.
 

@@ -2,6 +2,10 @@
 export default {
   title: "From Pool Deck to D1",
 
+  // GitHub Pages serves project sites from /<repo-name>/. The deploy workflow sets BASE_PATH;
+  // locally it defaults to "/" so `npm run dev` is unchanged.
+  base: process.env.BASE_PATH ?? "/",
+
   // Sidebar order mirrors the required report sections.
   pages: [
     {name: "Data", path: "/data"},

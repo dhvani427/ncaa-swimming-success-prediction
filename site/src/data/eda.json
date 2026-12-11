@@ -1,0 +1,878 @@
+{
+ "usa_overview": {
+  "rows": 98000,
+  "columns": 19,
+  "seasons": [
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022
+  ],
+  "missing_cells": 0,
+  "duplicate_rows": 0,
+  "rows_per_season_gender": {
+   "2016|Female": 7000,
+   "2016|Male": 7000,
+   "2017|Female": 7000,
+   "2017|Male": 7000,
+   "2018|Female": 7000,
+   "2018|Male": 7000,
+   "2019|Female": 7000,
+   "2019|Male": 7000,
+   "2020|Female": 7000,
+   "2020|Male": 7000,
+   "2021|Female": 7000,
+   "2021|Male": 7000,
+   "2022|Female": 7000,
+   "2022|Male": 7000
+  },
+  "distinct_names": 15029
+ },
+ "usa_flags": {
+  "unattached_rows": 25315,
+  "unattached_share": 0.258,
+  "college_meet_rows": 3659,
+  "college_meet_rows_age18": 3460,
+  "relay_leadoff_rows": 3130,
+  "lsc_US_rows": 4699,
+  "time_standard_counts": {
+   "Winter Jrs": 28952,
+   "AAAA": 21557,
+   "Futures": 20271,
+   "US Open": 15990,
+   "Nats": 4614,
+   "AAA": 4001
+  }
+ },
+ "hist_100fr": [
+  {
+   "gender": "Female",
+   "bin": 46.75,
+   "count": 2
+  },
+  {
+   "gender": "Female",
+   "bin": 47.0,
+   "count": 1
+  },
+  {
+   "gender": "Female",
+   "bin": 47.25,
+   "count": 5
+  },
+  {
+   "gender": "Female",
+   "bin": 47.5,
+   "count": 6
+  },
+  {
+   "gender": "Female",
+   "bin": 47.75,
+   "count": 17
+  },
+  {
+   "gender": "Female",
+   "bin": 48.0,
+   "count": 21
+  },
+  {
+   "gender": "Female",
+   "bin": 48.25,
+   "count": 24
+  },
+  {
+   "gender": "Female",
+   "bin": 48.5,
+   "count": 40
+  },
+  {
+   "gender": "Female",
+   "bin": 48.75,
+   "count": 68
+  },
+  {
+   "gender": "Female",
+   "bin": 49.0,
+   "count": 76
+  },
+  {
+   "gender": "Female",
+   "bin": 49.25,
+   "count": 150
+  },
+  {
+   "gender": "Female",
+   "bin": 49.5,
+   "count": 189
+  },
+  {
+   "gender": "Female",
+   "bin": 49.75,
+   "count": 245
+  },
+  {
+   "gender": "Female",
+   "bin": 50.0,
+   "count": 336
+  },
+  {
+   "gender": "Female",
+   "bin": 50.25,
+   "count": 402
+  },
+  {
+   "gender": "Female",
+   "bin": 50.5,
+   "count": 481
+  },
+  {
+   "gender": "Female",
+   "bin": 50.75,
+   "count": 430
+  },
+  {
+   "gender": "Female",
+   "bin": 51.0,
+   "count": 282
+  },
+  {
+   "gender": "Female",
+   "bin": 51.25,
+   "count": 225
+  },
+  {
+   "gender": "Female",
+   "bin": 51.5,
+   "count": 182
+  },
+  {
+   "gender": "Female",
+   "bin": 51.75,
+   "count": 170
+  },
+  {
+   "gender": "Female",
+   "bin": 52.0,
+   "count": 94
+  },
+  {
+   "gender": "Female",
+   "bin": 52.25,
+   "count": 49
+  },
+  {
+   "gender": "Female",
+   "bin": 52.5,
+   "count": 5
+  },
+  {
+   "gender": "Male",
+   "bin": 41.0,
+   "count": 1
+  },
+  {
+   "gender": "Male",
+   "bin": 41.5,
+   "count": 2
+  },
+  {
+   "gender": "Male",
+   "bin": 41.75,
+   "count": 1
+  },
+  {
+   "gender": "Male",
+   "bin": 42.0,
+   "count": 4
+  },
+  {
+   "gender": "Male",
+   "bin": 42.25,
+   "count": 5
+  },
+  {
+   "gender": "Male",
+   "bin": 42.5,
+   "count": 8
+  },
+  {
+   "gender": "Male",
+   "bin": 42.75,
+   "count": 14
+  },
+  {
+   "gender": "Male",
+   "bin": 43.0,
+   "count": 26
+  },
+  {
+   "gender": "Male",
+   "bin": 43.25,
+   "count": 42
+  },
+  {
+   "gender": "Male",
+   "bin": 43.5,
+   "count": 61
+  },
+  {
+   "gender": "Male",
+   "bin": 43.75,
+   "count": 90
+  },
+  {
+   "gender": "Male",
+   "bin": 44.0,
+   "count": 137
+  },
+  {
+   "gender": "Male",
+   "bin": 44.25,
+   "count": 152
+  },
+  {
+   "gender": "Male",
+   "bin": 44.5,
+   "count": 254
+  },
+  {
+   "gender": "Male",
+   "bin": 44.75,
+   "count": 337
+  },
+  {
+   "gender": "Male",
+   "bin": 45.0,
+   "count": 353
+  },
+  {
+   "gender": "Male",
+   "bin": 45.25,
+   "count": 268
+  },
+  {
+   "gender": "Male",
+   "bin": 45.5,
+   "count": 219
+  },
+  {
+   "gender": "Male",
+   "bin": 45.75,
+   "count": 202
+  },
+  {
+   "gender": "Male",
+   "bin": 46.0,
+   "count": 179
+  },
+  {
+   "gender": "Male",
+   "bin": 46.25,
+   "count": 112
+  },
+  {
+   "gender": "Male",
+   "bin": 46.5,
+   "count": 141
+  },
+  {
+   "gender": "Male",
+   "bin": 46.75,
+   "count": 192
+  },
+  {
+   "gender": "Male",
+   "bin": 47.0,
+   "count": 182
+  },
+  {
+   "gender": "Male",
+   "bin": 47.25,
+   "count": 83
+  },
+  {
+   "gender": "Male",
+   "bin": 47.5,
+   "count": 105
+  },
+  {
+   "gender": "Male",
+   "bin": 47.75,
+   "count": 109
+  },
+  {
+   "gender": "Male",
+   "bin": 48.0,
+   "count": 122
+  },
+  {
+   "gender": "Male",
+   "bin": 48.25,
+   "count": 92
+  },
+  {
+   "gender": "Male",
+   "bin": 48.5,
+   "count": 7
+  }
+ ],
+ "pairs": {
+  "matched": 39387,
+  "age_gap_counts": {
+   "-4": 1,
+   "-2": 6,
+   "-1": 8,
+   "0": 4252,
+   "1": 33247,
+   "2": 1869,
+   "3": 3,
+   "4": 1
+  },
+  "kept": 37989,
+  "mean": 1.27,
+  "median": 1.22,
+  "sd": 1.62,
+  "min": -8.09,
+  "max": 11.04,
+  "share_slower": 0.199,
+  "mean_by_gender": {
+   "Female": 0.81,
+   "Male": 1.74
+  },
+  "mean_drop_100fr_seconds": {
+   "Female": 0.4,
+   "Male": 0.81
+  }
+ },
+ "improvement_by_age": [
+  {
+   "gender": "Female",
+   "age": 14,
+   "mean": 1.328,
+   "median": 1.319,
+   "sd": 1.52,
+   "n": 4897,
+   "share_faster": 0.827
+  },
+  {
+   "gender": "Female",
+   "age": 15,
+   "mean": 0.926,
+   "median": 0.921,
+   "sd": 1.364,
+   "n": 4970,
+   "share_faster": 0.772
+  },
+  {
+   "gender": "Female",
+   "age": 16,
+   "mean": 0.526,
+   "median": 0.506,
+   "sd": 1.328,
+   "n": 4941,
+   "share_faster": 0.672
+  },
+  {
+   "gender": "Female",
+   "age": 17,
+   "mean": 0.446,
+   "median": 0.457,
+   "sd": 1.471,
+   "n": 4486,
+   "share_faster": 0.636
+  },
+  {
+   "gender": "Male",
+   "age": 14,
+   "mean": 2.588,
+   "median": 2.588,
+   "sd": 1.68,
+   "n": 4611,
+   "share_faster": 0.941
+  },
+  {
+   "gender": "Male",
+   "age": 15,
+   "mean": 2.138,
+   "median": 2.136,
+   "sd": 1.489,
+   "n": 4733,
+   "share_faster": 0.929
+  },
+  {
+   "gender": "Male",
+   "age": 16,
+   "mean": 1.306,
+   "median": 1.311,
+   "sd": 1.369,
+   "n": 4872,
+   "share_faster": 0.849
+  },
+  {
+   "gender": "Male",
+   "age": 17,
+   "mean": 0.93,
+   "median": 0.956,
+   "sd": 1.46,
+   "n": 4479,
+   "share_faster": 0.761
+  }
+ ],
+ "improvement_by_event": [
+  {
+   "event": "100 BK",
+   "gender": "Female",
+   "mean": 0.97,
+   "n": 1437
+  },
+  {
+   "event": "100 BK",
+   "gender": "Male",
+   "mean": 2.02,
+   "n": 1383
+  },
+  {
+   "event": "100 BR",
+   "gender": "Female",
+   "mean": 0.89,
+   "n": 1398
+  },
+  {
+   "event": "100 BR",
+   "gender": "Male",
+   "mean": 1.919,
+   "n": 1389
+  },
+  {
+   "event": "100 FL",
+   "gender": "Female",
+   "mean": 0.933,
+   "n": 1413
+  },
+  {
+   "event": "100 FL",
+   "gender": "Male",
+   "mean": 1.96,
+   "n": 1326
+  },
+  {
+   "event": "100 FR",
+   "gender": "Female",
+   "mean": 0.772,
+   "n": 1400
+  },
+  {
+   "event": "100 FR",
+   "gender": "Male",
+   "mean": 1.75,
+   "n": 1279
+  },
+  {
+   "event": "1000 FR",
+   "gender": "Female",
+   "mean": 0.515,
+   "n": 1204
+  },
+  {
+   "event": "1000 FR",
+   "gender": "Male",
+   "mean": 1.24,
+   "n": 1176
+  },
+  {
+   "event": "1650 FR",
+   "gender": "Female",
+   "mean": 0.655,
+   "n": 1306
+  },
+  {
+   "event": "1650 FR",
+   "gender": "Male",
+   "mean": 1.341,
+   "n": 1332
+  },
+  {
+   "event": "200 BK",
+   "gender": "Female",
+   "mean": 0.958,
+   "n": 1405
+  },
+  {
+   "event": "200 BK",
+   "gender": "Male",
+   "mean": 1.827,
+   "n": 1347
+  },
+  {
+   "event": "200 BR",
+   "gender": "Female",
+   "mean": 0.854,
+   "n": 1420
+  },
+  {
+   "event": "200 BR",
+   "gender": "Male",
+   "mean": 1.888,
+   "n": 1411
+  },
+  {
+   "event": "200 FL",
+   "gender": "Female",
+   "mean": 0.879,
+   "n": 1372
+  },
+  {
+   "event": "200 FL",
+   "gender": "Male",
+   "mean": 1.811,
+   "n": 1340
+  },
+  {
+   "event": "200 FR",
+   "gender": "Female",
+   "mean": 0.734,
+   "n": 1395
+  },
+  {
+   "event": "200 FR",
+   "gender": "Male",
+   "mean": 1.678,
+   "n": 1309
+  },
+  {
+   "event": "200 IM",
+   "gender": "Female",
+   "mean": 0.932,
+   "n": 1421
+  },
+  {
+   "event": "200 IM",
+   "gender": "Male",
+   "mean": 1.851,
+   "n": 1405
+  },
+  {
+   "event": "400 IM",
+   "gender": "Female",
+   "mean": 0.719,
+   "n": 1351
+  },
+  {
+   "event": "400 IM",
+   "gender": "Male",
+   "mean": 1.66,
+   "n": 1374
+  },
+  {
+   "event": "50 FR",
+   "gender": "Female",
+   "mean": 0.827,
+   "n": 1391
+  },
+  {
+   "event": "50 FR",
+   "gender": "Male",
+   "mean": 1.898,
+   "n": 1270
+  },
+  {
+   "event": "500 FR",
+   "gender": "Female",
+   "mean": 0.693,
+   "n": 1381
+  },
+  {
+   "event": "500 FR",
+   "gender": "Male",
+   "mean": 1.475,
+   "n": 1354
+  }
+ ],
+ "event_order": [
+  "50 FR",
+  "100 FR",
+  "200 FR",
+  "500 FR",
+  "1000 FR",
+  "1650 FR",
+  "100 BK",
+  "200 BK",
+  "100 BR",
+  "200 BR",
+  "100 FL",
+  "200 FL",
+  "200 IM",
+  "400 IM"
+ ],
+ "improvement_correlations": {
+  "age": -0.299,
+  "z_time": 0.333,
+  "rank_in_age": 0.35,
+  "time_seconds": -0.081,
+  "relay_leadoff": -0.0,
+  "unattached": -0.034
+ },
+ "retention": [
+  {
+   "gender": "Female",
+   "age": 14,
+   "share": 0.648,
+   "n": 7557
+  },
+  {
+   "gender": "Female",
+   "age": 15,
+   "share": 0.671,
+   "n": 7409
+  },
+  {
+   "gender": "Female",
+   "age": 16,
+   "share": 0.663,
+   "n": 7452
+  },
+  {
+   "gender": "Female",
+   "age": 17,
+   "share": 0.599,
+   "n": 7493
+  },
+  {
+   "gender": "Male",
+   "age": 14,
+   "share": 0.603,
+   "n": 7645
+  },
+  {
+   "gender": "Male",
+   "age": 15,
+   "share": 0.628,
+   "n": 7533
+  },
+  {
+   "gender": "Male",
+   "age": 16,
+   "share": 0.648,
+   "n": 7518
+  },
+  {
+   "gender": "Male",
+   "age": 17,
+   "share": 0.594,
+   "n": 7538
+  }
+ ],
+ "retention_overall": 0.632,
+ "linked_match_status": {
+  "time_verified": 13792,
+  "not_found": 590,
+  "ambiguous_or_unverified": 417,
+  "attribute_match": 331
+ },
+ "linked_outcomes": {
+  "swimmers": 10180,
+  "competed_college_share": 0.892,
+  "college_division_counts": {
+   "D1": 7694,
+   "D3": 817,
+   "D2": 487,
+   "unknown": 37,
+   "NAIA": 25,
+   "NJCAA": 20
+  },
+  "d1_share": 0.766,
+  "d1_swimmers": 7797,
+  "d1_champs_share_of_d1": 0.15
+ },
+ "linked_by_class": [
+  {
+   "grad_year": 2014,
+   "n": 17,
+   "d1_share": 0.824
+  },
+  {
+   "grad_year": 2015,
+   "n": 671,
+   "d1_share": 0.909
+  },
+  {
+   "grad_year": 2016,
+   "n": 1040,
+   "d1_share": 0.841
+  },
+  {
+   "grad_year": 2017,
+   "n": 1165,
+   "d1_share": 0.824
+  },
+  {
+   "grad_year": 2018,
+   "n": 1330,
+   "d1_share": 0.774
+  },
+  {
+   "grad_year": 2019,
+   "n": 1425,
+   "d1_share": 0.747
+  },
+  {
+   "grad_year": 2020,
+   "n": 1445,
+   "d1_share": 0.74
+  },
+  {
+   "grad_year": 2021,
+   "n": 1601,
+   "d1_share": 0.71
+  },
+  {
+   "grad_year": 2022,
+   "n": 1486,
+   "d1_share": 0.699
+  }
+ ],
+ "nisca_overview": {
+  "rows": 25423,
+  "years": [
+   2011,
+   2022
+  ],
+  "individual_rows": 19033,
+  "relay_rows": 6390,
+  "events_individual": [
+   "100_back",
+   "100_breast",
+   "100_fly",
+   "100_free",
+   "200_free",
+   "200_ind_med",
+   "500_free",
+   "50_free"
+  ]
+ },
+ "nisca_trend": [
+  {
+   "gender": "boys",
+   "year": 2011,
+   "pct": 0.0
+  },
+  {
+   "gender": "boys",
+   "year": 2012,
+   "pct": 0.16
+  },
+  {
+   "gender": "boys",
+   "year": 2013,
+   "pct": 0.49
+  },
+  {
+   "gender": "boys",
+   "year": 2014,
+   "pct": 0.73
+  },
+  {
+   "gender": "boys",
+   "year": 2015,
+   "pct": 1.04
+  },
+  {
+   "gender": "boys",
+   "year": 2016,
+   "pct": 1.13
+  },
+  {
+   "gender": "boys",
+   "year": 2017,
+   "pct": 1.37
+  },
+  {
+   "gender": "boys",
+   "year": 2018,
+   "pct": 1.49
+  },
+  {
+   "gender": "boys",
+   "year": 2019,
+   "pct": 1.64
+  },
+  {
+   "gender": "boys",
+   "year": 2020,
+   "pct": 1.36
+  },
+  {
+   "gender": "boys",
+   "year": 2021,
+   "pct": 1.45
+  },
+  {
+   "gender": "boys",
+   "year": 2022,
+   "pct": 1.99
+  },
+  {
+   "gender": "girls",
+   "year": 2011,
+   "pct": 0.0
+  },
+  {
+   "gender": "girls",
+   "year": 2012,
+   "pct": 0.17
+  },
+  {
+   "gender": "girls",
+   "year": 2013,
+   "pct": 0.48
+  },
+  {
+   "gender": "girls",
+   "year": 2014,
+   "pct": 0.76
+  },
+  {
+   "gender": "girls",
+   "year": 2015,
+   "pct": 0.82
+  },
+  {
+   "gender": "girls",
+   "year": 2016,
+   "pct": 1.06
+  },
+  {
+   "gender": "girls",
+   "year": 2017,
+   "pct": 1.33
+  },
+  {
+   "gender": "girls",
+   "year": 2018,
+   "pct": 1.37
+  },
+  {
+   "gender": "girls",
+   "year": 2019,
+   "pct": 1.33
+  },
+  {
+   "gender": "girls",
+   "year": 2020,
+   "pct": 1.11
+  },
+  {
+   "gender": "girls",
+   "year": 2021,
+   "pct": 1.0
+  },
+  {
+   "gender": "girls",
+   "year": 2022,
+   "pct": 1.41
+  }
+ ]
+}
