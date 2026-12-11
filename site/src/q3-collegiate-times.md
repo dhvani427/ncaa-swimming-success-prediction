@@ -42,30 +42,30 @@ function accessibleBars(svg, {label, description}) {
 
 ## Question
 
-A recruit's high-school best is the number coaches look at first. This question asks how far that number, together with how quickly the swimmer was improving and how specialized they were, gets you toward **how fast they will actually swim in college**. If the answer is "most of the way", high-school records are a good recruiting guide; if not, we want to know which swimmers are hard to predict.
+When coaches recruit, the first thing they look at is a swimmer's high-school best time. We wanted to know how much that time actually tells you about how fast someone will swim in college, and whether it helps to also know how quickly they were improving and how specialized they were. If high-school data gets you most of the way there, it's a pretty good recruiting tool. If it doesn't, we'd at least like to know which swimmers are hard to predict.
 
-Q4 asks a related but different question: it predicts the **% change** from high school to college in *every* event a swimmer swam. Q3 predicts the college **performance level itself**, once per swimmer, in their **primary event** (their best high-school event).
+This is close to Q4, but not the same question. Q4 predicts the *percent change* from high school to college in every event a swimmer swam. Here we predict the college performance level itself, once per swimmer, in their **primary event** (the event they were best at in high school).
 
-**What changed since the Project Execution Plan, and why.**
+**What changed since the Project Execution Plan, and why**
 
-- **Target in FINA points instead of seconds.** A time in seconds mostly tells you which event it is (a 20-second 50 free against a 15-minute 1650 free). FINA points put every event and both genders on one scale (Design), so one model can learn from all swimmers. Predictions are converted back to seconds for reporting.
-- **All NCAA divisions (D1–D3) instead of D1 only**, to keep more swimmers (as Q4 does).
-- **Primary event = the high-school event with the highest FINA points.** The plan said "national rank or standardized time"; FINA points are a standardized score, and we compared one alternative definition (Approaches tried, [Table 4](#q3-table-4)).
-- **A second, stronger baseline** (high-school best + average change). Beating "predict the average" is easy; beating "assume everyone changes by the typical amount" shows what the extra features add.
-- **Wider hyperparameter search**: minimum leaf size and features per split were added for the random forest, and K = 25 and 50 for KNN, so that the chosen settings are not limited by a small grid.
-- **Kept the random 80/20 split from the plan.** Q4 instead splits by graduating class (Design explains the difference).
+- **The target is in FINA points, not seconds.** A time in seconds mostly just tells you which event it was (a 20-second 50 free vs. a 15-minute 1650). FINA points put every event and both genders on the same scale (see Design), so one model can learn from everyone. We convert predictions back to seconds when we report them.
+- **We use all NCAA divisions (D1–D3), not only D1.** This keeps more swimmers, and Q4 does the same.
+- **The primary event is the high-school event with the most FINA points.** The plan said "national rank or standardized time". FINA points are a standardized score, and we also tried another definition ([Table 4](#q3-table-4)).
+- **We added a second, tougher baseline** (high-school best plus the average change). Beating "predict the average" is easy. Beating "everyone changes by the usual amount" tells us whether the other features add anything.
+- **We searched more hyperparameters.** For the random forest we added minimum leaf size and features per split, and for KNN we added K = 25 and 50, so a small grid wouldn't limit the chosen settings.
+- **We kept the random 80/20 split from the plan.** Q4 splits by graduating class instead; Design explains what that means for us.
 
 ## Design
 
 ### Swimming terms used on this page
 
-- **SCY** (short course yards): US high-school and college races are swum in a 25-yard pool. All times here are SCY.
-- **Taper**: before a championship meet, swimmers cut their training to arrive rested, and swim their fastest times there. Times from regular-season (dual) meets are usually slower.
-- **FINA points** (now called World Aquatics points): a score for one swim, `1000 × (base time / time)³`. A swim equal to the base time scores 1000; faster swims score more. Equal points mean roughly equal quality in any event or gender, which is why we use them as the target. We use the points SwimCloud reports. Working backwards from time and points (`base = time × (points / 1000)^(1/3)`) suggests SwimCloud scores each swim against **the record that stood at the time of the swim**, not today's record: a 50 free in 20.37 seconds scored 1063, which implies a base of 20.79, the record before that swim. The scale therefore shifts slightly between seasons (see limitations).
+- **SCY** (short course yards): high-school and college races in the US are swum in a 25-yard pool. Every time on this page is SCY.
+- **Taper**: before a big championship meet, swimmers cut back their training so they're rested, and that's usually where they swim their best times. Regular-season (dual) meet times tend to be slower.
+- **FINA points** (now officially World Aquatics points): a score for a single swim, `1000 × (base time / time)³`. Swimming exactly the base time gets you 1000 points, and faster swims get more. The same number of points means roughly the same quality of swim in any event, for women or men, which is why we use them as the target. We use the points SwimCloud reports. When we worked backwards from time and points (`base = time × (points / 1000)^(1/3)`), it looked like SwimCloud scores each swim against **the record at the time of the swim**, not today's record. For example, a 20.37 in the 50 free scored 1063 points, which works out to a base of 20.79, the record before that swim. So the scale moves a little from season to season (see limitations).
 
 ### Data and population
 
-We start from the team's feature table: every swimmer-event row whose SwimCloud profile was confirmed by matching swim times (`match_status == "time_verified"`) and is not a suspected merged profile, with the team's engineered features (see [Data](./data)). [Table 1](#q3-table-1) shows each filter.
+We started from the team's feature table. It has every swimmer-event row whose SwimCloud profile we confirmed by matching swim times (`match_status == "time_verified"`) and that isn't a suspected merged profile, plus the features the team built (see [Data](./data)). [Table 1](#q3-table-1) shows how each filter shrinks it.
 
 <span id="q3-table-1"></span>
 
@@ -76,17 +76,17 @@ We start from the team's feature table: every swimmer-event row whose SwimCloud 
 | …has a college best in the primary event (256 removed) | 8,313 | 8,313 |
 | …change between high school and college within ±15% (6 removed) | **8,307** | **8,307** |
 
-**Table 1.** Filters from the team's feature table to the Q3 population: 4,207 women and 4,100 men, one row each.
+**Table 1.** From the team's feature table to the Q3 population: 4,207 women and 4,100 men, one row each.
 
-- **Primary event.** For each swimmer, the high-school event with the highest FINA points. It is chosen from high-school data only, before looking at any college time.
-- **±15% filter.** A college best more than 15% faster or slower than the high-school best (15 seconds in a 100-second race) is far more likely to be a data error than a real change. The same cut-off as Q4; here it removes only 6 swimmers.
-- **Target.** The college best in the primary event, in FINA points. Mean 742.9, standard deviation 78.2, range 432–1063. Eight swimmers score above 1000; all are NCAA record holders or Olympic medalists, and we checked their times against published results, so we kept them.
+- **Primary event.** The swimmer's high-school event with the most FINA points. We pick it using only high-school data, before looking at any college times.
+- **±15% filter.** If a college best is more than 15% faster or slower than the high-school best (that's 15 seconds in a 100-second race), it's much more likely to be a data error than a real change. Q4 uses the same cut-off. Here it only removes 6 swimmers.
+- **Target.** The college best in the primary event, in FINA points: mean 742.9, standard deviation 78.2, range 432–1063. Eight swimmers are above 1000. All of them are NCAA record holders or Olympic medalists, and we checked their times against published results, so they stayed in.
 
-**These are not typical swimmers.** Everyone was nationally ranked as a youth swimmer *and* swam their primary event in college. Swimmers who quit or changed events have no college best and are not here.
+Keep in mind that **these aren't typical swimmers**. Everyone here was nationally ranked as a youth swimmer *and* went on to swim their primary event in college. Anyone who quit or switched events has no college best, so they aren't in the data.
 
 ### Features
 
-All features describe the swimmer before college. No college information (team, division, college times) is used as a feature.
+Every feature describes the swimmer before college. We didn't use anything from college (team, division, college times) as a feature.
 
 <span id="q3-table-2"></span>
 
@@ -105,23 +105,23 @@ All features describe the swimmer before college. No college information (team, 
 | `nisca_records`, `nisca_best_place` | NISCA High School All-America appearances (0 = none) and best place (101 = none) | NISCA All-America | 0 |
 | `event`, `gender` | Primary event (14 events) and gender, one-hot encoded | Event and gender | 0 |
 
-**Table 2.** The 16 features (22 columns with the six missing-value flags). Blanks come from high-school years with no time in the event. For each feature with blanks we filled the blank with a fixed value and added a 0/1 `_missing` column that marks which values were filled (Implementation). The groups are used in the focus-area analysis.
+**Table 2.** The 16 features (22 columns once you add the six missing-value flags). Blanks happen when a swimmer has no time in the event for some high-school year. We filled each blank with a fixed value and added a 0/1 `_missing` column that says which values were filled in (see Implementation). The groups come up again in the focus-area section.
 
 ### Baselines, split and metrics
 
-**Baselines.** (1) Predict the training mean for everyone (`DummyRegressor`). (2) Predict each swimmer's high-school FINA points plus the average high-school-to-college change in the training data. Baseline 2 is the honest comparison: it already knows how fast the swimmer was.
+**Baselines.** The first one predicts the training mean for everybody (`DummyRegressor`). The second takes each swimmer's high-school FINA points and adds the average high-school-to-college change from the training data. The second one is the one that really matters, since it already knows how fast the swimmer was.
 
-**Split.** A random 80/20 split of swimmers (`random_state = 42`): **6,645 training** and **1,662 test** swimmers. With one row per swimmer, no swimmer can be in both sets. The two sets are similar (mean target 742.6 vs 744.2; 51/49 vs 50/50 women/men). The test set was used once, after all model choices were made. A random split answers "how well does this work for swimmers like these?", but **it does not test future classes**: training and test swimmers come from the same years. Q4 splits by graduating class, which is closer to real use and was harder there, so our test scores may be optimistic for a new class.
+**Split.** We split swimmers randomly 80/20 (`random_state = 42`), giving **6,645 training** and **1,662 test** swimmers. There's one row per swimmer, so nobody can end up in both sets. The two sets look alike (mean target 742.6 vs. 744.2; 51/49 vs. 50/50 women/men). We only touched the test set once, after every model choice was made. A random split tells us how well the model works for swimmers like these, but **it doesn't test future classes**, because training and test swimmers come from the same years. Q4 splits by graduating class, which is closer to how a model like this would really be used, and it found that harder. So our test scores might be a bit optimistic for a brand-new class.
 
-**Metrics.**
+**Metrics**
 
-- **RMSE** (root mean squared error, in FINA points) to **choose models**: squaring the errors makes large misses count more, and a large miss on a recruit is the costly mistake.
-- **MAE** (mean absolute error) in FINA points, in **seconds**, and as **% of the swimmer's college time**: the typical miss, easy to read. The error in seconds is dominated by long events (1% of a 1650 is about 9 seconds), so **% of time is the fairest way to compare events**. To convert, each test swimmer's predicted points are turned into a time using that swimmer's own base time (from their actual college time and points); this is used only for reporting.
-- **R²**: the share of the variation in college performance that the model explains (0 = no better than the mean baseline).
+- **RMSE** (root mean squared error, in FINA points) is what we used to **pick models**. Because the errors are squared, big misses count extra, and a big miss on a recruit is the mistake that actually costs something.
+- **MAE** (mean absolute error) in FINA points, in **seconds**, and as a **% of the swimmer's college time** is the typical miss, and it's easy to read. Errors in seconds are dominated by the long events (1% of a 1650 is about 9 seconds), so **% of time is the fairest way to compare events**. To convert, we turn each test swimmer's predicted points into a time using their own base time (from their actual college time and points). We only do this for reporting.
+- **R²** is the share of the variation in college performance the model explains. 0 means it's no better than the mean baseline.
 
 ## Approaches tried
 
-We answered the question in several ways: five models on the same test swimmers (main comparison), two data decisions we tested before modeling, and feature-group variants of the chosen model.
+We came at the question from a few directions: five models scored on the same test swimmers (the main comparison), two data decisions we checked before modeling, and versions of the chosen model with feature groups removed.
 
 ### Models on the same test data
 
@@ -135,7 +135,7 @@ We answered the question in several ways: five models on the same test swimmers 
 | Baseline: high-school best + average change | 59.896 | 45.702 | 0.382 | 3.818 | 2.078 |
 | Baseline: training mean | 76.198 | 58.697 | 0.000 | 5.072 | 2.644 |
 
-**Table 3.** All approaches compared on the same test data (1,662 swimmers). Lower is better for every column except R².
+**Table 3.** All approaches on the same test data (1,662 swimmers). For every column except R², lower is better.
 
 ```js
 const q3Test = [
@@ -168,11 +168,11 @@ const q3Rows = q3Test.map((d) => ({approach: d.approach, value: d[m.key], baseli
   }))}
 </div>
 
-**Figure 1.** Test score by approach; choose the metric above. Bars are sorted from largest to smallest value; baselines are grey. The data is [Table 3](#q3-table-3). **All three models beat both baselines on every metric.** R² rises from 0.38 (high-school baseline) to 0.53 (random forest), and the average miss falls from 2.08% to 1.81% of the swimmer's time. The random forest beats linear regression only slightly (1.81% vs 1.84%), which suggests the relationship is mostly linear.
+**Figure 1.** Test score for each approach. Use the buttons above to switch metrics. Bars go from largest to smallest, and the baselines are grey. The numbers are in [Table 3](#q3-table-3). **All three models beat both baselines on every metric.** R² goes from 0.38 for the high-school baseline to 0.53 for the random forest, and the average miss drops from 2.08% to 1.81% of the swimmer's time. The random forest only edges out linear regression (1.81% vs. 1.84%), which suggests the relationship is mostly linear.
 
 ### Two ways to define the primary event
 
-We compared our definition (highest high-school FINA points) with an alternative: **the event that was the swimmer's strongest in the most high-school years**. For this, each grade's best time was converted to FINA points with a base time recovered from the data (`base = time × (points/1000)^(1/3)`, median per event and gender).
+Our definition picks the high-school event with the most FINA points. We compared it with another option: **the event that was the swimmer's best in the most high-school years**. To do that, we converted each grade's best time to FINA points using a base time recovered from the data (`base = time × (points/1000)^(1/3)`, the median for each event and gender).
 
 <span id="q3-table-4"></span>
 
@@ -184,13 +184,13 @@ We compared our definition (highest high-school FINA points) with an alternative
 | Share of those gaps under 20 points | 66% |
 | Most common pairs (highest FINA → most years strongest) | 1000 FR → 500 FR (151), 500 FR → 200 FR (99), 1650 FR → 500 FR (98), 1000 FR → 1650 FR (92), 100 FR → 200 FR (85), 100 FR → 50 FR (75) |
 
-**Table 4.** Primary-event definitions compared on the full population before modeling (no model was trained; FR = freestyle).
+**Table 4.** The two primary-event definitions, compared on the full population before any modeling (FR = freestyle).
 
-Most disagreements are near-ties between neighboring distances of the same stroke. **We kept highest-FINA** because the "most years" method favors events swum more often (for example the 500 over the 1000), which measures schedule as much as ability.
+Most of the disagreements are near-ties between neighboring distances of the same stroke. **We stuck with highest FINA points**, because the "most years" method leans toward events people swim more often (the 500 over the 1000, for example), so it partly measures a swimmer's meet schedule rather than their ability.
 
 ### Keeping the 1000 freestyle
 
-The 1000 free behaves differently from every other event: it is the only one where the typical swimmer got **slower** in college ([Figure 2](#q3-figure-2)).
+The 1000 free stands out from every other event. It's the only one where the typical swimmer got **slower** in college ([Figure 2](#q3-figure-2)).
 
 ```js
 const q3Improve = [
@@ -241,19 +241,19 @@ const q3Improve = [
 
 </details>
 
-A likely reason: **the 1000 is not swum at NCAA championship meets**, so college bests in it come from unrested mid-season dual meets (no taper). The 1650 is also swum rarely (median 7 college swims, against 17–30 in most events), but it *is* raced rested at championships, and it still shows a small improvement. We considered removing the 1000 free swimmers but **kept them**: removing them would drop real swimmers, and the `event` feature lets the model learn that 1000 free college bests are lower.
+We think this is because **the 1000 isn't swum at NCAA championship meets**, so college bests in it come from mid-season dual meets where swimmers aren't rested (no taper). The 1650 is also swum rarely (median 7 college swims, compared with 17–30 for most events), but it *is* raced rested at championships, and it still shows a small improvement. We thought about dropping the 1000 free swimmers but **kept them**. They're real swimmers, and the `event` feature lets the model learn that 1000 free college bests run low.
 
 ### Feature-group variants
 
-As part of my focus area we also retrained the chosen random forest **without each feature group** (and without single features) to see which information the model cannot do without. These variants were compared with **5-fold cross-validation on the training set, not on the test set**, so they are in a separate table ([Table 13](#q3-table-13), [Figure 7](#q3-figure-7)). No variant beat the full model by more than fold-to-fold noise, so we kept all features.
+For my focus area, I also retrained the chosen random forest **without each feature group** (and without single features) to see which information the model can't do without. I compared these versions with **5-fold cross-validation on the training set, not on the test set**, so they get their own table ([Table 13](#q3-table-13), [Figure 7](#q3-figure-7)). None of them beat the full model by more than the normal fold-to-fold noise, so we kept every feature.
 
 ## Implementation
 
 **Code:** `notebooks/master_data.ipynb`, section "Question 3".
 
-**Pipelines.** Each model is a scikit-learn `Pipeline`: a `ColumnTransformer` one-hot encodes `event` and `gender` and, for linear regression and KNN only, standardizes the numeric features; then the model. Because the pipeline is refitted inside every cross-validation fold, the encoder and scaler learn only from that fold's training part.
+**Pipelines.** Each model is a scikit-learn `Pipeline`. A `ColumnTransformer` one-hot encodes `event` and `gender` and, for linear regression and KNN only, standardizes the numeric features; then comes the model. The pipeline is refitted inside every cross-validation fold, so the encoder and scaler only ever see that fold's training part.
 
-**Hyperparameter search.** `GridSearchCV` with **5-fold `KFold` (shuffled)** on the 6,645 training swimmers, choosing the setting with the lowest mean CV RMSE. The chosen setting was refitted on the whole training set and scored once on the test set.
+**Hyperparameter search.** We used `GridSearchCV` with **5-fold `KFold` (shuffled)** on the 6,645 training swimmers and kept the setting with the lowest average CV RMSE. That setting was then refitted on the full training set and scored on the test set exactly once.
 
 <span id="q3-table-5"></span>
 
@@ -265,23 +265,23 @@ As part of my focus area we also retrained the chosen random forest **without ea
 | Baseline: high-school best + average change | none (the average change comes from the training fold) | – | 60.65 |
 | Baseline: training mean | none | – | 78.73 |
 
-**Table 5.** Cross-validation on the training set (5 folds), RMSE in FINA points. The test RMSEs ([Table 3](#q3-table-3)) are close to these (random forest 52.24 vs 52.87), so the models did not overfit the training data.
+**Table 5.** Cross-validation on the training set (5 folds), RMSE in FINA points. The test RMSEs in [Table 3](#q3-table-3) are close to these (random forest: 52.24 vs. 52.87), so the models didn't overfit the training data.
 
-**A note on min leaf = 1.** A leaf of one swimmer can overfit, but the depth limit of 10 and averaging over 200 trees limit it, and the test RMSE (52.24) is no worse than the CV RMSE (52.87).
+**About min leaf = 1.** A leaf with just one swimmer in it sounds like overfitting, but the depth limit of 10 and the averaging over 200 trees keep it in check. The test RMSE (52.24) is no worse than the CV RMSE (52.87).
 
-**Leakage prevention.**
+**How we avoided leakage**
 
-- **One row per swimmer**, so no swimmer is in both training and test sets (Q4 needs grouped folds because it has several rows per swimmer; we don't).
-- **Scaling and encoding are fitted inside each fold** through the pipeline.
-- **Missing values are filled with fixed values, not statistics** (not the mean or median), so nothing computed from the test set (or the held-out fold) reaches the model.
-- **The primary event is chosen from high-school data**, before looking at college times.
-- **No college information** (team, division, college swims) is used as a feature.
+- **One row per swimmer**, so no swimmer is in both the training and test sets. (Q4 needs grouped folds because it has several rows per swimmer. We don't.)
+- **Scaling and encoding are fitted inside each fold**, through the pipeline.
+- **Missing values are filled with fixed numbers, not statistics** like the mean or median, so nothing calculated from the test set (or the held-out fold) gets into the model.
+- **The primary event comes from high-school data**, picked before we looked at college times.
+- **Nothing from college** (team, division, college swims) is used as a feature.
 
-**Missing values.** Blanks appear when a swimmer had no time in the event in some high-school year ([Table 2](#q3-table-2)). Instead of dropping those swimmers (up to 887 for one feature), we filled each blank with a fixed value (0 for % changes and gaps, meaning "no change"; 12 for the grade of the best) and added a 0/1 flag column, so the model can tell a real 0 from a filled one.
+**Missing values.** A blank shows up when a swimmer had no time in the event for some high-school year ([Table 2](#q3-table-2)). Dropping those swimmers would have cost up to 887 rows for one feature, so instead we filled each blank with a fixed value (0 for % changes and gaps, meaning "no change"; 12 for the grade of the best time) and added a 0/1 flag column. That way the model can tell a real 0 from a filled-in one.
 
 ### Decisions and settings
 
-Every setting below is a choice, including those where we kept scikit-learn's default. Several were suggested by an AI assistant and checked by Yanitsa against the data and course material before being used.
+Every setting below is a choice, even the ones where we just kept scikit-learn's default. An AI assistant suggested several of them, and I (Yanitsa) checked each one against the data and the course material before using it.
 
 <span id="q3-table-6"></span>
 
@@ -302,11 +302,11 @@ Every setting below is a choice, including those where we kept scikit-learn's de
 | KNN defaults kept | Equal weights, Euclidean distance (not tuned) | Distance weighting (Q4 tuned it); Manhattan distance | Kept the defaults to limit the search; KNN was already the weakest model, so we didn't tune it further. Tuning the weights is a possible next step. |
 | Linear regression | `LinearRegression`, no regularization | Ridge / Lasso | 22 columns against 6,645 swimmers leaves little room to overfit, and CV and test RMSE agree (54.42 vs 53.16). |
 
-**Table 6.** Decisions and settings for Q3.
+**Table 6.** Q3 decisions and settings.
 
 ## Results
 
-**The random forest predicts a swimmer's college best within 1.81% of their actual time on average (R² = 0.53), against 2.08% (R² = 0.38) for the high-school-best baseline and 2.64% for the mean baseline** ([Table 3](#q3-table-3), [Figure 1](#q3-figure-1)). Linear regression is close behind (1.84%, R² 0.51); KNN is third (1.96%, R² 0.46). About half the variation in college performance remains unexplained.
+**On average, the random forest predicts a swimmer's college best to within 1.81% of their actual time (R² = 0.53). The high-school-best baseline gets 2.08% (R² = 0.38), and the mean baseline gets 2.64%** ([Table 3](#q3-table-3), [Figure 1](#q3-figure-1)). Linear regression is right behind (1.84%, R² 0.51), and KNN comes third (1.96%, R² 0.46). About half the variation in college performance is still unexplained.
 
 ### Errors by event and gender
 
@@ -351,7 +351,7 @@ const q3Shown = q3ByEvent
   }))}
 </div>
 
-**Figure 3.** Random forest test error (MAE as % of college time) by primary event and gender; choose a gender above. Hollow markers are groups with fewer than 20 test swimmers (men's 50 free, women's 1000 free), whose errors are less certain. Overall, women's error is 1.66% and men's 1.96%. **Women are predicted more accurately than men in almost every event**, and men's short events (50 free, 100 back, 200 breast) are hardest. Every group lies between about 1.4% and 2.4%. One possible reason, which we didn't test, is that men's performance changes more, and less predictably, between high school and college (Q4 found men improve more on average).
+**Figure 3.** Random forest test error (MAE as % of college time) by primary event and gender. Use the buttons above to pick a gender. Hollow markers are groups with fewer than 20 test swimmers (men's 50 free, women's 1000 free), so their errors are less reliable. Overall the error is 1.66% for women and 1.96% for men. **Women are predicted more accurately than men in almost every event**, and men's short events (50 free, 100 back, 200 breast) are the hardest. Every group falls between about 1.4% and 2.4%. One possible explanation, which we didn't test, is that men's times change more, and less predictably, between high school and college (Q4 found that men improve more on average).
 
 <span id="q3-table-7"></span>
 
@@ -363,13 +363,13 @@ ${html`<table>
   <tbody>${q3Shown.map((d) => html`<tr><td>${d.sex}</td><td>${d.event}</td><td style="text-align:right">${d.n}</td><td style="text-align:right">${d.mae.toFixed(2)}</td><td style="text-align:right">${d.pct.toFixed(2)}</td></tr>`)}</tbody>
 </table>`}
 
-**Table 7.** Random forest test error by gender and event (FR free, BK back, BR breast, FL fly, IM individual medley).
+**Table 7.** Random forest test error by gender and event (FR = free, BK = back, BR = breast, FL = fly, IM = individual medley).
 
 </details>
 
 ### Predicted against actual
 
-The predictions correlate 0.73 with the actual college scores. Predictions span 587–949 FINA points, actual scores 463–1029: **the predictions are narrower than reality**. [Figure 4](#q3-figure-4) shows what this means: swimmers who ended up slow were over-predicted, and swimmers who ended up fast were under-predicted.
+The predictions have a correlation of 0.73 with the actual college scores. But predictions only range from 587 to 949 FINA points, while actual scores go from 463 to 1029, so **the predictions are squeezed toward the middle**. [Figure 4](#q3-figure-4) shows what that looks like: swimmers who ended up slow were predicted too fast, and swimmers who ended up fast were predicted too slow.
 
 ```js
 const q3Bands = [
@@ -396,7 +396,7 @@ const q3Bands = [
   }))}
 </div>
 
-**Figure 4.** Random forest test errors grouped by the swimmer's **actual** college score. Positive (teal) = predicted too fast; negative (purple) = predicted too slow.
+**Figure 4.** Random forest test errors grouped by each swimmer's **actual** college score. Positive (teal) means predicted too fast; negative (purple) means predicted too slow.
 
 <span id="q3-table-8"></span>
 
@@ -414,15 +414,15 @@ const q3Bands = [
 | 850–900 | 97 | −48.7 |
 | Above 900 | 33 | −80.7 |
 
-**Table 8.** Average error by actual-score band.
+**Table 8.** Average error in each actual-score band.
 
 </details>
 
-**This does not mean the model is biased.** Grouped by **predicted** score instead (five equal groups), the average error is within ±6 points in every group, and the slope of actual on predicted is 1.04 (1 = perfect). In other words, a swimmer predicted at 800 scores about 800 on average. Any model with R² below 1 produces this narrowing when errors are grouped by the actual value: the swimmers who ended up at the extremes are partly there because of things the model can't see, so it pulls them toward the middle.
+**That doesn't mean the model is biased, though.** If you group swimmers by their **predicted** score instead (five equal groups), the average error is within ±6 points in every group, and the slope of actual on predicted is 1.04 (1 would be perfect). So a swimmer predicted at 800 really does score about 800 on average. Any model with R² below 1 shows this squeezing when you group by the actual value: swimmers who ended up at the extremes got there partly because of things the model can't see, so it pulls them back toward the middle.
 
-- **39%** of predictions are within 25 FINA points of the actual score.
-- **86 swimmers (5%)** are off by more than 100 points, mostly swimmers who got much slower in college. High-school data can't anticipate a decline like that; reasons such as injury or burnout are possible but not something we can check.
-- The fastest test swimmer (1029 points) was predicted at 949. Trees and nearest neighbors predict averages of training swimmers, so they cannot predict beyond the range they have seen; elite swimmers are under-predicted.
+- **39%** of predictions land within 25 FINA points of the actual score.
+- **86 swimmers (5%)** are off by more than 100 points, mostly swimmers who got a lot slower in college. High-school data has no way of seeing that coming. Injury or burnout might explain some of it, but we can't check that.
+- The fastest swimmer in the test set (1029 points) was predicted at 949. Trees and nearest neighbors predict averages of training swimmers, so they can't go beyond the range they've already seen, and elite swimmers end up under-predicted.
 
 _TODO: scatter of the 1,662 individual predicted vs actual points (export from the notebook, Step 13 or later)._
 
@@ -469,9 +469,9 @@ _Yanitsa Ivanova · focus area: Ensemble methods / random forests._
 
 > I will focus on using random forest regression to predict a swimmer's best college time in their primary event. I am interested in how best time, national ranking, improvement rate, event specialization and NISCA All-America status work together, since their relationships with college performance may not be straightforward. Beyond the lecture material, I will shuffle each feature, and each group of related features, in the holdout data to see how much the prediction error rises. I will then retrain the model without individual features or groups of related features to determine which information adds unique value rather than repeating what another feature already captures, and which features the model relies on most.
 
-**Why a random forest.** A random forest is an **ensemble**: it trains many decision trees, each on a bootstrap sample of the swimmers (drawn with replacement) and each split choosing from a random subset of features (here half), then averages their predictions. Single trees overfit; averaging many different trees cancels much of that. Trees can also capture non-linear patterns and interactions (for example, improvement mattering only for some speed levels) without our specifying them.
+**Why a random forest?** A random forest is an **ensemble** of decision trees. Each tree is trained on a bootstrap sample of the swimmers (drawn with replacement), each split only gets to choose from a random subset of features (half of them, here), and the final prediction is the average over all trees. A single tree overfits easily, but averaging lots of different trees cancels out much of that. Trees can also pick up non-linear patterns and interactions (say, improvement mattering only at some speed levels) without us having to spell them out.
 
-A forest has no coefficients to read, so we used four methods, none covered in class, to ask what it relies on. The feature groups are in [Table 2](#q3-table-2).
+A forest doesn't give you coefficients to read, so I used four methods we didn't cover in class to figure out what it relies on. The feature groups are listed in [Table 2](#q3-table-2).
 
 <span id="q3-table-9"></span>
 
@@ -483,7 +483,7 @@ A forest has no coefficients to read, so we used four methods, none covered in c
 | **Retraining without features (ablation)** | Removes information and lets the model adapt | Drop a feature (with its missing flag) or a whole group, re-run 5-fold CV on the training set with the same settings, compare CV RMSE | Whether the information is **irreplaceable**: if the rest of the features can stand in for it, RMSE barely moves. |
 | **Partial dependence** | Shows the *shape* of the effect | Set a feature (here two) to a fixed value for every swimmer, average the predictions, repeat over a grid of values | How the prediction changes with a feature, averaged over the other features' real values. |
 
-**Table 9.** The interpretation methods used in this subsection.
+**Table 9.** The interpretation methods used in this section.
 
 #### Permutation importance
 
@@ -550,9 +550,9 @@ const q3Groups = [
   </div>
 </div>
 
-**Figure 5.** Permutation importance on the test set (10 repeats; unshuffled test RMSE 52.24). **Left (5a):** one feature shuffled at a time, top 10 of 22, colored by group (colors as in the legend on the right); whiskers are ±1 standard deviation. **Right (5b):** the whole group shuffled together; the dashed tick marks the **sum of the single-feature increases** in that group. Same x-scale on both panels.
+**Figure 5.** Permutation importance on the test set (10 repeats; test RMSE without shuffling is 52.24). **Left (5a):** one feature shuffled at a time, top 10 of 22, colored by group (the legend is on the right); whiskers show ±1 standard deviation. **Right (5b):** the whole group shuffled together; the dashed tick is the **sum of the single-feature increases** for that group. Both panels use the same x-axis.
 
-**The model depends overwhelmingly on performance level.** Shuffling the whole group raises test RMSE from 52.2 to about 89.5, **worse than the mean baseline (76.2)**. That is more than the sum of its single-feature effects (37.3 vs 27.6), which confirms the speed features overlap: when only one is shuffled, the model falls back on the others. Improvement is clearly second (+3.2 as a group). Event and gender add about 1. Specialization adds very little, and NISCA All-America status added no measurable predictive information in our model given the other features, possibly because All-Americans are already identified by their national rank.
+**The model leans heavily on performance level.** Shuffling that whole group pushes test RMSE from 52.2 to about 89.5, which is **worse than just predicting the mean (76.2)**. It's also more than the single-feature effects added together (37.3 vs. 27.6), which tells us the speed features overlap: shuffle just one, and the model falls back on the others. Improvement comes in a clear second (+3.2 as a group), and event and gender add about 1. Specialization adds very little. NISCA All-America status added no measurable predictive information to our model, given the other features, possibly because national rank already picks out the All-Americans.
 
 <span id="q3-table-10"></span><span id="q3-table-11"></span>
 
@@ -584,7 +584,7 @@ const q3Groups = [
 | `gain_10_11_pct_missing` | −0.01 | 0.01 | Improvement |
 | `nisca_records` | −0.02 | 0.04 | NISCA All-America |
 
-**Table 10.** Permutation importance, one feature at a time (all 22 columns, test set).
+**Table 10.** Permutation importance with one feature shuffled at a time (all 22 columns, test set).
 
 | Group | RMSE increase | Std | Sum of single-feature increases |
 |---|---:|---:|---:|
@@ -594,7 +594,7 @@ const q3Groups = [
 | Specialization | 0.17 | 0.12 | 0.1 |
 | NISCA All-America | −0.05 | 0.06 | about 0 |
 
-**Table 11.** Permutation importance, whole groups shuffled together (test set).
+**Table 11.** Permutation importance with whole groups shuffled together (test set).
 
 </details>
 
@@ -635,7 +635,7 @@ const q3RankLong = q3Ranks.flatMap((d) => [
   }))}
 </div>
 
-**Figure 6.** Each feature's rank under built-in importance (purple circles, computed on training data) and permutation importance (teal squares, test data), sorted by built-in rank. Long connecting lines mean the methods disagree.
+**Figure 6.** Each feature's rank by built-in importance (purple circles, from the training data) and permutation importance (teal squares, from the test data), sorted by built-in rank. The longer the line between them, the more the two methods disagree.
 
 <span id="q3-table-12"></span>
 
@@ -667,11 +667,11 @@ const q3RankLong = q3Ranks.flatMap((d) => [
 | `hs_trend_pct_per_year_missing` | 0.001 | 21 | 16 |
 | `hs_pb_grade_missing` | 0.000 | 22 | 19 |
 
-**Table 12.** Built-in (impurity) importance and the two rankings.
+**Table 12.** Built-in (impurity) importance and both rankings.
 
 </details>
 
-Both methods agree the three speed features matter most (73% of built-in importance). They disagree in two informative ways. Built-in importance rates class percentile almost as high as FINA points, but on the test set the model needs it much less, because it repeats the information in FINA points. And built-in importance favors features with **many distinct values**: `n_hs_swims` is 9th built-in but 20th by permutation, and `gain_10_11_pct` 7th against 13th. This is the known bias described in [Table 9](#q3-table-9), so we treat **permutation importance as the more reliable measure** here.
+Both methods agree that the three speed features matter most (73% of the built-in importance). Where they disagree is interesting, though. Built-in importance puts class percentile almost level with FINA points, but on the test set the model barely needs it, because it repeats what FINA points already say. Built-in importance also favors features with **lots of distinct values**: `n_hs_swims` ranks 9th built-in but 20th by permutation, and `gain_10_11_pct` 7th vs. 13th. That's the known bias described in [Table 9](#q3-table-9), so I trust **permutation importance more** here.
 
 #### Retraining without features and groups
 
@@ -709,7 +709,7 @@ const q3Ablation = [
   }))}
 </div>
 
-**Figure 7.** The tuned random forest retrained without each feature (with its missing flag) or group; increase in 5-fold CV RMSE on the **training set** (full model 52.87). The grey band (±0.1) is the size of fold-to-fold noise: changes inside it are not meaningful.
+**Figure 7.** The tuned random forest retrained without each feature (and its missing flag) or each group, showing the increase in 5-fold CV RMSE on the **training set** (full model: 52.87). The grey band (±0.1) is about the size of the normal fold-to-fold noise, so changes inside it don't mean much.
 
 <span id="q3-table-13"></span>
 
@@ -742,16 +742,16 @@ const q3Ablation = [
 
 </details>
 
-- **Performance level is the only essential group** (+12.3). Its single features add up to only about 3.9, so they overlap; national rank carries the most unique information (+2.1).
-- **Improvement matters only as a group** (+1.0); removing any one improvement feature changes nothing measurable, because the others carry similar information.
+- **Performance level is the only group the model really can't do without** (+12.3). Its single features only add up to about 3.9, so there's a lot of overlap between them. National rank carries the most information the others don't have (+2.1).
+- **Improvement only matters as a group** (+1.0). Take out any single improvement feature and nothing measurable changes, because the rest carry similar information.
 - **Event and gender** add +0.9.
-- **Specialization and NISCA All-America** added no unique predictive information in our models, given the other features. This doesn't show they are unrelated to college performance; their information may be contained in speed and rank.
+- **Specialization and NISCA All-America** didn't add any unique predictive information to our models, given the other features. That doesn't mean they have nothing to do with college performance; their information may already be covered by speed and rank.
 
-**Shuffling and retraining answer different questions.** Removing the performance group and retraining raises RMSE by 12.3; shuffling it in the trained model raises it by 37.3. A retrained model learns to approximate speed from what is left (it still beats the mean baseline, 65.1 vs 78.7), while a model fed shuffled values is misled by wrong ones. **Shuffling shows what the trained model depends on; retraining shows what information is irreplaceable.**
+**Shuffling and retraining answer different questions.** Taking out the performance group and retraining raises RMSE by 12.3, but shuffling it in the trained model raises it by 37.3. A retrained model learns to estimate speed from what's left (it still beats the mean baseline, 65.1 vs. 78.7). A model that's handed shuffled values just gets misled by wrong numbers. **Shuffling tells you what the trained model depends on; retraining tells you which information can't be replaced.**
 
 #### Partial dependence: high-school level × improvement trend
 
-We computed the two-way partial dependence of the prediction on `hs_pb_fina` and `hs_trend_pct_per_year` (random forest, 2,000 training swimmers, grid between the 5th and 95th percentile of each feature). The values below are **approximate, read from the notebook's chart**.
+I computed the two-way partial dependence of the prediction on `hs_pb_fina` and `hs_trend_pct_per_year` (random forest, 2,000 training swimmers, grid from the 5th to the 95th percentile of each feature). The values below are **approximate; I read them off the notebook's chart**.
 
 <span id="q3-table-14"></span>
 
@@ -793,19 +793,19 @@ const q3PdB = [];
 </div>
 -->
 
-Predictions rise with high-school level, but less than one-for-one (74 college points over 180 high-school points), partly because the other speed features (national rank, class percentile) stay at their real values and carry part of the speed effect. Improvement rate makes almost no difference except a small rise of about 5–7 points around zero, and the curves have the same shape at every high-school level, so there is no sign of an interaction. **The model adds a small "still improving" adjustment, mainly a penalty for swimmers whose times got worse in high school, to a prediction driven by high-school level.**
+Predictions go up with high-school level, but by less than one point per point (74 college points over 180 high-school points). Part of the reason is that the other speed features (national rank, class percentile) stay at their real values and carry some of the speed effect. Improvement rate makes almost no difference, apart from a small bump of about 5–7 points around zero, and the curves have the same shape at every high-school level, so there's no sign of an interaction. **Basically, the model takes a prediction driven by high-school level and adds a small "still improving" adjustment, which mostly works as a penalty for swimmers whose times got worse in high school.**
 
 #### Focus-area summary
 
-Performance level dominates (group shuffle +37, retraining without it +12). The speed features largely repeat each other; national rank has the most unique information. Improvement matters a little and only as a group, mainly as a penalty for swimmers whose times got worse in high school. Specialization and NISCA All-America status added no unique predictive information given the other features. **Lessons about the methods:** single-feature permutation importance understates overlapping features, so group shuffling and retraining gave a truer picture; built-in importance favored features with many distinct values that made no measurable difference to test predictions.
+Performance level dominates (+37 when the group is shuffled, +12 when it's removed and the model retrained). The speed features mostly repeat each other, and national rank has the most information of its own. Improvement helps a little, only as a group, and mostly as a penalty for swimmers whose times got worse in high school. Specialization and NISCA All-America status didn't add unique predictive information given the other features. **What I learned about the methods:** shuffling one feature at a time understates features that overlap, so shuffling whole groups and retraining gave a more accurate picture. Built-in importance favored features with lots of distinct values that made no measurable difference to test predictions.
 
 ## Interpretation and limitations
 
-**What the results show.** Yes, with moderate accuracy: from high-school information, the random forest predicts a swimmer's college best in their primary event **within 1.8% of the actual time on average** (R² 0.53), slightly better than linear regression (1.84%, 0.51) and KNN (1.96%, 0.46), and all three beat the high-school-best + average-change baseline (2.08%, 0.38). Women are predicted better (1.66%) than men (1.96%), and men's short events are hardest. Almost all of the information comes from how fast the swimmer already was.
+**What the results show.** Yes, we can predict it, with moderate accuracy. Using only high-school information, the random forest predicts a swimmer's college best in their primary event **to within 1.8% of their actual time on average** (R² 0.53). That's a little better than linear regression (1.84%, 0.51) and KNN (1.96%, 0.46), and all three beat the high-school-best + average-change baseline (2.08%, 0.38). Women are easier to predict (1.66%) than men (1.96%), and men's short events are the hardest. Almost all of the useful information comes from how fast the swimmer already was.
 
-**What they don't show.** About half the variation is unexplained, and the largest errors are swimmers who got much slower in college. Nothing here is causal: a feature that added little to these models may still matter for college swimming; our models just didn't detect predictive information beyond what the other features already carry.
+**What they don't show.** About half the variation is still unexplained, and the biggest misses are swimmers who got a lot slower in college. Nothing here is causal either. A feature that added little to these models could still matter for college swimming; our models just didn't find predictive information in it beyond what the other features already had.
 
-**Our starting assumptions (Project Execution Plan):**
+**Our starting assumptions (from the Project Execution Plan)**
 
 <span id="q3-table-15"></span>
 
@@ -816,17 +816,17 @@ Performance level dominates (group shuffle +37, retraining without it +12). The 
 | Event specialization helps | **Not supported by our models**: no measurable predictive information given the other features. This isn't evidence that specialization has no effect. |
 | NISCA All-America status helps | **Not supported by our models**, possibly because national rank already identifies the same swimmers |
 
-**Table 15.** Starting assumptions and what the results say.
+**Table 15.** Our starting assumptions and what the results say about them.
 
-**What could make these results wrong.**
+**What could make these results wrong**
 
-- **FINA scale shifts.** SwimCloud's points appear to use the record standing at the time of each swim, so the same time can score slightly differently in different seasons.
-- **The 1000 free.** College bests in it come from unrested dual meets and understate ability ([Figure 2](#q3-figure-2)); we kept these swimmers and let the `event` feature model the effect.
-- **Elite swimmers are under-predicted.** The eight swimmers above 1000 points, and others at the top, lie beyond most of the training data; trees and nearest neighbors can't predict past the range they've seen ([Figure 4](#q3-figure-4)).
-- **Data sources.** College bests are SwimCloud results, not checked against official NCAA records; SwimCloud profiles were matched to swimmers by name and verified by swim times, so a few wrong matches may remain.
-- **Population.** Only nationally ranked youth swimmers who swam their primary event in college; results may not apply to other swimmers.
-- **Random split.** Training and test swimmers come from the same classes, so the results don't show how well the model would work for a future class. Q4 found a class split harder than a random split.
+- **The FINA scale moves.** SwimCloud's points seem to use the record at the time of each swim, so the same time can get slightly different points in different seasons.
+- **The 1000 free.** College bests in it come from dual meets where swimmers aren't rested, so they understate ability ([Figure 2](#q3-figure-2)). We kept these swimmers and let the `event` feature handle it.
+- **Elite swimmers get under-predicted.** The eight swimmers above 1000 points, and others near the top, sit beyond most of the training data, and trees and nearest neighbors can't predict past what they've seen ([Figure 4](#q3-figure-4)).
+- **Data sources.** College bests come from SwimCloud and weren't checked against official NCAA records. We matched SwimCloud profiles by name and confirmed them with swim times, but a few wrong matches could still be in there.
+- **Who's in the data.** Only nationally ranked youth swimmers who swam their primary event in college, so the results may not carry over to other swimmers.
+- **Random split.** Training and test swimmers come from the same classes, so we can't say how well the model would do on a future class. Q4 found that splitting by class was harder than a random split.
 
-**What we'd try next.** Train on all of each swimmer's events (more data per event) while testing on primary events only; split by graduating class as Q4 does; tune KNN's weighting; and, with Step 14 exported, compare the linear coefficients with the forest's importance rankings.
+**What we'd try next.** Train on all of each swimmer's events (more data per event) but still test only on primary events; split by graduating class like Q4; tune KNN's weighting; and once Step 14 is exported, compare the linear coefficients with the forest's importance rankings.
 
 _Code: `notebooks/master_data.ipynb`, section "Question 3"._
