@@ -12,7 +12,7 @@ We cleaned and linked these sources to create two final datasets: one with one r
 
 | Source | Information collected | Collection method |
 |---|---|---|
-| [USA Swimming Top Times](https://data.usaswimming.org/leaderboards/top-times) | Times, age-group rankings, events, clubs, and Local Swimming Committees (LSCs) | **[TBD]** |
+| [USA Swimming Top Times](https://data.usaswimming.org/leaderboards/top-times) | Times, age-group rankings, events, clubs, and Local Swimming Committees (LSCs) | A browser script downloaded each top-100 list (season × gender × event × age) and saved the rows as CSV. |
 | [NISCA All-America lists](https://niscaonline.org/index.php/award-programs/all-america-swimming) | Individual and relay results, placements, swimmers, and schools | A Python script retrieved annual event tables and combined them into a CSV. |
 | [SwimCloud](https://www.swimcloud.com/) | Swimmer profiles, selected swim results, graduation years, and college teams and divisions | Python scripts searched for matching profiles and collected available results and team information. |
 
@@ -22,7 +22,21 @@ The USA Swimming source file contains top-times records for the 2016–2022 seas
 
 These records represent swimmers appearing in the collected age-group lists; they are not a census of all high-school swimmers. Some age-eligible times may have been recorded during college, so we used the `is_hs_time` indicator when creating high-school performance and affiliation summaries.
 
-**[Collection TBD]**
+We collected the lists from the [USA Swimming Top Times leaderboard](https://data.usaswimming.org/leaderboards/top-times), which shows the 100 fastest short-course-yards times for one event, season, gender, and age. The full lists are visible only to signed-in users, so we ran a JavaScript script in the browser console while signed in to a USA Swimming account.
+
+| Setting | Values |
+|---|---|
+| Seasons | 2016–2022 (each runs September 1 to August 31) |
+| Genders | Female, Male |
+| Events | 50, 100, 200, 500, 1000, 1650 free; 100, 200 back, breast, and fly; 200, 400 IM (14 events) |
+| Ages | 14, 15, 16, 17, 18, one list per age |
+| Lists | 7 × 2 × 14 × 5 = 980 lists of 100 swims = 98,000 rows |
+
+For each list, the script opened the leaderboard page, waited for the table to finish loading, and saved every row: rank, name, age, LSC, club, time, time standard, meet, and Team USA eligibility. A trailing "r" on a time marks a relay lead-off, which we stored as a separate `relay_leadoff` flag.
+
+A Python script then combined the 14 season-and-gender files into one CSV and added two columns: `time_seconds`, the time as a number, and `rank_hs`, the time's rank among all ages 14–18 in the same season, gender, and event (1–500). Every one of the 980 lists has exactly 100 rows.
+
+The scripts are in `notebooks/scraping/usaswimming-scripts/` in the repository.
 
 ### NISCA
 

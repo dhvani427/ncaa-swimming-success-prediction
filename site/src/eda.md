@@ -119,6 +119,9 @@ const byClass = eda.linked_by_class.filter((d) => d.n >= 100);
 **This surprised us.** The D1 share falls with every class, from 91% for the class of 2015 to 70% for 2022 (Figure 2). We think this comes from how the data was collected, not from a real change in recruiting:
 - Our lists start in the 2016 season, so the class of 2015 appears only as 18-year-olds, when only the very fastest are still in the top 100. Older classes are therefore more selective.
 - The most recent graduates may be missing college seasons that haven't been recorded yet.
+- **NCAA rule changes may have squeezed roster spots for the latest classes.** After COVID, Division I swimmers were given an extra (fifth) year of eligibility, so many seniors stayed on rosters. The 2021 one-time transfer rule also let D1 teams fill spots with transfers instead of freshmen. Both would leave fewer D1 places for the classes of 2020–2022.
+  - These rules can't explain the whole trend. The decline starts with the class of 2015, years before either rule, and it doesn't speed up after 2020 (74% for 2020, 71% for 2021, 70% for 2022). Our data can't separate the rules' effect from the collection effects above.
+  - Transfers can also push the other way. A swimmer who starts in D2 or D3 and later transfers to D1 counts as D1 in our data, and older classes have had more time to do that.
 
 This finding changed our plan. We split training and test data **by graduating class** (train on 2014–2020, test on 2021–2022), so the models are tested on exactly this kind of shift. We report the shift on each question page rather than hiding it.
 
