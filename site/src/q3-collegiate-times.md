@@ -42,30 +42,24 @@ function accessibleBars(svg, {label, description}) {
 
 ## Question
 
-When coaches recruit, the first thing they look at is a swimmer's high-school best time. We wanted to know how much that time actually tells you about how fast someone will swim in college, and whether it helps to also know how quickly they were improving and how specialized they were. If high-school data gets you most of the way there, it's a pretty good recruiting tool. If it doesn't, we'd at least like to know which swimmers are hard to predict.
+Coaches recruit mostly on high-school times. We want to know how well those times, plus how fast a swimmer was improving and how specialized they were, predict how fast they'll swim in college. Unlike Q4, which predicts the % change in every event, Q3 predicts the college level itself, once per swimmer, in their **primary event** (their best high-school event).
 
-This is close to Q4, but not the same question. Q4 predicts the *percent change* from high school to college in every event a swimmer swam. Here we predict the college performance level itself, once per swimmer, in their **primary event** (the event they were best at in high school).
+**What changed after the preliminary analysis**
 
-**What changed since the Project Execution Plan, and why**
-
-- **The target is in FINA points, not seconds.** A time in seconds mostly just tells you which event it was (a 20-second 50 free vs. a 15-minute 1650). FINA points put every event and both genders on the same scale (see Design), so one model can learn from everyone. We convert predictions back to seconds when we report them.
-- **We use all NCAA divisions (D1–D3), not only D1.** This keeps more swimmers, and Q4 does the same.
-- **The primary event is the high-school event with the most FINA points.** The plan said "national rank or standardized time". FINA points are a standardized score, and we also tried another definition ([Table 4](#q3-table-4)).
-- **We added a second, tougher baseline** (high-school best plus the average change). Beating "predict the average" is easy. Beating "everyone changes by the usual amount" tells us whether the other features add anything.
-- **We searched more hyperparameters.** For the random forest we added minimum leaf size and features per split, and for KNN we added K = 25 and 50, so a small grid wouldn't limit the chosen settings.
-- **We kept the random 80/20 split from the plan.** Q4 splits by graduating class instead; Design explains what that means for us.
+- **Target in FINA points, not seconds**, so all events and both genders share one scale. Predictions are converted back to seconds for reporting.
+- **All NCAA divisions (D1–D3)**, not only D1, to keep more swimmers.
+- **Primary event = the high-school event with the most FINA points** (we also tried another definition, [Table 4](#q3-table-4)).
+- **A second, tougher baseline**: high-school best plus the average change.
+- **A wider hyperparameter search** for the random forest and KNN.
+- **Kept the random 80/20 split** (Q4 splits by graduating class instead).
 
 ## Design
 
-### Swimming terms used on this page
-
-- **SCY** (short course yards): high-school and college races in the US are swum in a 25-yard pool. Every time on this page is SCY.
-- **Taper**: before a big championship meet, swimmers cut back their training so they're rested, and that's usually where they swim their best times. Regular-season (dual) meet times tend to be slower.
-- **FINA points** (now officially World Aquatics points): a score for a single swim, `1000 × (base time / time)³`. Swimming exactly the base time gets you 1000 points, and faster swims get more. The same number of points means roughly the same quality of swim in any event, for women or men, which is why we use them as the target. We use the points SwimCloud reports. When we worked backwards from time and points (`base = time × (points / 1000)^(1/3)`), it looked like SwimCloud scores each swim against **the record at the time of the swim**, not today's record. For example, a 20.37 in the 50 free scored 1063 points, which works out to a base of 20.79, the record before that swim. So the scale moves a little from season to season (see limitations).
+**Swimming terms.** **SCY**: short course yards, the 25-yard pool used in US high school and college. **Taper**: resting before a championship meet, where swimmers usually swim their best times. **FINA points**: a score for one swim, `1000 × (base time / time)³`, where the base time is a record. Higher is faster, and equal points mean roughly equal quality in any event.
 
 ### Data and population
 
-We started from the team's feature table. It has every swimmer-event row whose SwimCloud profile we confirmed by matching swim times (`match_status == "time_verified"`) and that isn't a suspected merged profile, plus the features the team built (see [Data](./data)). [Table 1](#q3-table-1) shows how each filter shrinks it.
+We start from the team's feature table (verified SwimCloud profiles only; see [Data](./data)). [Table 1](#q3-table-1) shows each filter.
 
 <span id="q3-table-1"></span>
 
