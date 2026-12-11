@@ -418,45 +418,6 @@ const q3Bands = [
 - **86 swimmers (5%)** are off by more than 100 points, mostly swimmers who got a lot slower in college. High-school data has no way of seeing that coming. Injury or burnout might explain some of it, but we can't check that.
 - The fastest swimmer in the test set (1029 points) was predicted at 949. Trees and nearest neighbors predict averages of training swimmers, so they can't go beyond the range they've already seen, and elite swimmers end up under-predicted.
 
-_TODO: scatter of the 1,662 individual predicted vs actual points (export from the notebook, Step 13 or later)._
-
-<!--
-```js
-// TODO: replace with exported test predictions: [{predicted, actual, sex}]
-const q3Scatter = [];
-```
-<div class="card">
-  ${resize((width) => Plot.plot({
-    width: Math.min(width, 560), height: 420, style: textStyle, grid: true,
-    ariaLabel: "Figure X. Scatter plot of predicted against actual college FINA points, test set",
-    ariaDescription: "TODO",
-    x: {label: "Predicted college FINA points →"}, y: {label: "↑ Actual college FINA points"},
-    color: sexColor,
-    marks: [Plot.line([[450, 450], [1050, 1050]], {stroke: "gray", strokeDasharray: "4,4"}),
-            Plot.dot(q3Scatter, {x: "predicted", y: "actual", stroke: "sex", r: 2, opacity: 0.5})]
-  }))}
-</div>
--->
-
-### Linear regression coefficients
-
-_TODO: Step 14 results (linear regression coefficients) not exported yet._
-
-<!--
-```js
-// TODO: fill from Step 14: [{feature, coef}] (standardized numeric features, so coefficients are comparable)
-const q3Coefs = [];
-```
-<div class="card">
-  ${resize((width) => Plot.plot({
-    width, marginLeft: 180, style: textStyle,
-    ariaLabel: "Figure X. Bar chart of linear regression coefficients", ariaDescription: "TODO",
-    x: {label: "Coefficient (FINA points per standard deviation) →", grid: true}, y: {label: null},
-    marks: [Plot.barX(q3Coefs, {y: "feature", x: "coef", sort: {y: "-x"}, fill: MEN}), Plot.ruleX([0])]
-  }))}
-</div>
--->
-
 ### Focus area: what the random forest relies on
 
 _Yanitsa Ivanova · focus area: Ensemble methods / random forests._
@@ -757,35 +718,6 @@ I computed the two-way partial dependence of the prediction on `hs_pb_fina` and 
 | (B) Change across improvement rates | almost flat; a rise of about 5–7 points between −0.5% and about +0.5% per year |
 
 **Table 14.** Partial dependence readings (approximate, from the notebook chart).
-
-_TODO: Step 19 partial dependence grid not exported yet. Export the grid values to draw Figure 8 (A: x = high-school FINA, one line per improvement level; B: x = improvement %/year, one line per high-school level)._
-
-<span id="q3-figure-8"></span>
-
-<!--
-```js
-// TODO: fill from the Step 19 grid export.
-// A: [{hs_fina, level: "Slow" | "Typical" | "Fast", pred}]   B: [{trend, level: "Lower" | "Middle" | "Higher", pred}]
-const q3PdA = [];
-const q3PdB = [];
-```
-<div class="grid grid-cols-2">
-  <div class="card">${resize((width) => Plot.plot({
-    width, height: 300, style: textStyle, grid: true,
-    ariaLabel: "Figure 8a. Line chart of predicted college FINA points against high-school FINA points, one line per improvement level", ariaDescription: "TODO",
-    x: {label: "High-school FINA points →"}, y: {label: "↑ Predicted college FINA points"},
-    color: {domain: ["Slow", "Typical", "Fast"], range: [PURPLE, TEAL, GREEN], legend: true},
-    marks: [Plot.line(q3PdA, {x: "hs_fina", y: "pred", stroke: "level"})]
-  }))}</div>
-  <div class="card">${resize((width) => Plot.plot({
-    width, height: 300, style: textStyle, grid: true,
-    ariaLabel: "Figure 8b. Line chart of predicted college FINA points against high-school improvement trend, one line per high-school level", ariaDescription: "TODO",
-    x: {label: "High-school improvement, % per year →"}, y: {label: "↑ Predicted college FINA points"},
-    color: {domain: ["Lower", "Middle", "Higher"], range: [PURPLE, TEAL, GREEN], legend: true},
-    marks: [Plot.line(q3PdB, {x: "trend", y: "pred", stroke: "level"})]
-  }))}</div>
-</div>
--->
 
 Predictions go up with high-school level, but by less than one point per point (74 college points over 180 high-school points). Part of the reason is that the other speed features (national rank, class percentile) stay at their real values and carry some of the speed effect. Improvement rate makes almost no difference, apart from a small bump of about 5–7 points around zero, and the curves have the same shape at every high-school level, so there's no sign of an interaction. **Basically, the model takes a prediction driven by high-school level and adds a small "still improving" adjustment, which mostly works as a penalty for swimmers whose times got worse in high school.**
 
