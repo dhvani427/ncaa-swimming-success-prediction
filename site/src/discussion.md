@@ -13,10 +13,10 @@ Do high-school swim times help us predict collegiate success? **Yes, but it depe
 | Question | What we predicted | Best result vs. baseline | What it shows |
 |---|---|---|---|
 | [Q1: Division I participation](./q1-d1-participation) | Swims Division I | Macro F1 0.72 vs. 0.42 (always guess D1) | **Predicts reasonably well** |
-| [Q2: NCAA qualification](./q2-ncaa-qualification) | A D1 swimmer qualifies for the NCAA Championships | F1 0.47 for the model chosen by cross-validation (0.51 for the best model on test) vs. 0 (always guess no); top fifth of predictions 45% qualified vs. 0.5% in the bottom fifth | **Ranks swimmers well**; exact yes/no calls are hard |
+| [Q2: NCAA qualification](./q2-ncaa-qualification) | A D1 swimmer qualifies for the NCAA Championships | F1 0.47 for the model chosen by cross-validation (0.51 for the best model on test) vs. 0 (always guess no); top fifth of logistic regression's predictions (full profile) 45% qualified vs. 0.5% in the bottom fifth | **Ranks swimmers well**; exact yes/no calls are hard |
 | [Q3: College best times](./q3-collegiate-times) | College best time in the primary event | R² 0.53 vs. 0.38 (high-school best plus the average change); average miss 1.81% of the swimmer's time vs. 2.08% | **Predicts reasonably well**, mostly from high-school speed |
 | [Q4: College improvement](./q4-collegiate-improvement) | % improvement from high-school to college best | R² 0.19 vs. 0 (training mean); average miss 2.16 vs. 2.38 percentage points | **Modest**: right for groups, not individuals |
-| [Q5: Club and region](./q5-club-region) | Swims D1, adding club and region | Balanced accuracy about 0.74 vs. 0.50 (always guess D1); club and region changed it by less than 0.01 | **Nothing clear beyond performance** |
+| [Q5: Club and region](./q5-club-region) | Swims D1, adding club and region | Balanced accuracy about 0.74 vs. 0.50 (always guess D1); at the same regularization strength, club and region changed it by less than 0.01 | **Nothing clear beyond performance** |
 
 **Table 1.** Each question's best model against its baseline, on its test swimmers. The baselines are not the same kind: Q3's already uses each swimmer's high-school speed, while the others guess the most common answer or the average, so the gaps are not comparable across rows. Q1, Q2, Q4 and Q5 test on the 2021–2022 graduating classes; Q3 tests on a random 20% of swimmers from all classes, which its page notes may be slightly optimistic for a new class.
 
@@ -31,17 +31,17 @@ A coach could skip the models entirely and rank recruits by their best times. We
 | Question | Simple speed-based rule | Our best model |
 |---|---|---|
 | Q1 · Swims D1 | Sorting by best FINA points: macro F1 0.70 | 0.72 |
-| Q2 · NCAA qualification rate, fastest vs. slowest fifth | Sorting by best FINA points: 43% vs. 0.9% | 45% vs. 0.5% |
+| Q2 · NCAA qualification rate, fastest vs. slowest fifth | Sorting by best FINA points: 43% vs. 0.9% | 45% vs. 0.5% (logistic regression, full profile) |
 | Q3 · College best time | High-school best plus the average change: R² 0.38 | 0.53 |
-| Q4 · Improvement | Speed-only model: R² 0.06 | 0.19 (speed plus trajectory features alone: 0.15) |
+| Q4 · Improvement | Speed-only model: R² 0.06 | 0.19 (trajectory features alone: 0.07) |
 
 **Table 2.** Simple speed-based rules compared with our models. The Q1 and Q2 sorting rules use slightly different filters from those pages, so those comparisons are approximate (code: `notebooks/discussion_checks.py`). The Q3 rule is Q3's own second baseline.
 
 **For yes/no levels, a sorted list of times does about as well as our models.** For D1 participation and NCAA qualification, the differences in Table 2 (0.70 vs. 0.72; 43% vs. 45%) are too small to call either one better. That is less surprising than it sounds: Q1's chosen model itself uses only gender and three measures of speed, so the comparison is one speed measure against three. It also fits how swimming works: coaches recruit mostly on times, so D1 rosters are partly built from the same numbers we used to predict them. The models' main value here is putting a number on how well times work, not beating them.
 
-**For college times and improvement, the models do add something.** In Q3, the random forest explained more than "high-school best plus the average change" (R² 0.53 vs. 0.38); Q3's importance checks show that high-school speed dominates and that how a swimmer was improving adds a little, but they don't split the gain any further. In Q4, speed alone explained R² 0.06, speed plus trajectory features (how fast a swimmer was improving, and whether their best came as a senior) 0.15, and all features 0.19. The gains are real but modest.
+**For college times and improvement, the models do add something.** In Q3, the random forest explained more than "high-school best plus the average change" (R² 0.53 vs. 0.38); Q3's importance checks show that high-school speed dominates and that how a swimmer was improving adds a little, but they don't split the gain any further. In Q4, speed alone explained R² 0.06 and trajectory features alone (how fast a swimmer was improving, and whether their best came as a senior) 0.07, while all features together reached 0.19. The gains are real but modest, and we did not test which combination of features produces them.
 
-**Beyond speed, how a swimmer was improving in high school added little on average** ([Q1](./q1-d1-participation), [Q5](./q5-club-region)), though it helped somewhat for NCAA qualification ([Q2](./q2-ncaa-qualification)) and college improvement ([Q4](./q4-collegiate-improvement)). The most useful trajectory signal was whether a swimmer's senior year fell short of their best ([Q3](./q3-collegiate-times)'s second most important feature). A fast rate of high-school improvement did not identify swimmers who would keep improving in college (Q4, Q3).
+**Beyond speed, how a swimmer was improving in high school added little on average** ([Q1](./q1-d1-participation), [Q5](./q5-club-region)), though it had a larger coefficient for NCAA qualification ([Q2](./q2-ncaa-qualification)), and in college improvement neither speed nor trajectory alone explained much ([Q4](./q4-collegiate-improvement)). The most useful trajectory signal was whether a swimmer's senior year fell short of their best ([Q3](./q3-collegiate-times)'s most important feature beyond speed). A fast rate of high-school improvement did not identify swimmers who would keep improving in college (Q4, Q3).
 
 ### Patterns that repeat across questions
 
@@ -55,7 +55,7 @@ From our experience, swimmers train all season to be fastest at their championsh
 
 ## What these results do not show
 
-**The biggest caveat is who is in our data.** Every swimmer was an elite high-school swimmer: each was in USA Swimming's national top 100 for their age in at least one event ([EDA, Figure 1](./eda)). We linked about 15,000 swimmers, and each question modeled between about 7,400 and 9,600 of them, but they are not representative of high-school swimmers as a whole, and they are skewed toward the fastest.
+**The biggest caveat is who is in our data.** Every swimmer was an elite high-school swimmer: each was in USA Swimming's national top 100 for their age in at least one event ([EDA, Figure 1](./eda)). We searched for about 15,000 swimmers and linked 13,792, and each question modeled between about 7,400 and 9,600 of them, but they are not representative of high-school swimmers as a whole, and they are skewed toward the fastest.
 
 **This caveat also helps explain our weaker results.** Because everyone in our data was already fast, there is only a narrow range of high-school speed, which leaves little room for speed to tell swimmers apart. That likely makes the links between high-school times and college outcomes look weaker than they would across all high-school swimmers (statisticians call this *range restriction*). Our modest results are a statement about elite swimmers. **They do not show that high-school times don't matter.**
 
@@ -77,7 +77,7 @@ From our experience, swimmers train all season to be fastest at their championsh
 - **Accuracy alone can be misleading.** In Q1, always guessing "D1" scored 0.71 accuracy while finding none of the swimmers who didn't swim D1. In Q4's yes/no version, always guessing "improved" had the highest F1 of any model (0.79).
 - **The baseline you compare against matters.** "Always guess the most common answer" is the minimum. Comparing against a sorted list of times (Table 2) was a tougher, fairer test, and it changed how we read our D1 results.
 - **How you split the data can change the answer.** In Q4, a random split by swimmer looked easier (R² 0.24) than predicting a new graduating class (0.19); in Q1 it went the other way (0.69 vs. 0.72). Splitting by class matches how the models would really be used, so it is the honest test, whichever way it moves the score.
-- **Most of the work was data, not models.** Linking about 15,000 swimmers across sources with no shared ID took longer than all of the modeling, and data problems changed results: some SwimCloud profiles mixed two different people with the same name, and we removed 118 suspected merged profiles before modeling ([Q1, Table 1a](./q1-d1-participation)).
+- **Most of the work was data, not models.** Searching for about 15,000 swimmers across sources with no shared ID took longer than all of the modeling, and data problems changed results: some SwimCloud profiles mixed two different people with the same name, and we removed 106 suspected merged profiles before modeling ([Q1, Table 1a](./q1-d1-participation)).
 - **Knowing the sport explains the numbers.** The 1000 free looked like swimmers getting slower until swimming knowledge (college championships don't swim it) pointed us to a likely reason.
 - **Check the choices your tools make.** An AI tool proposed many of our defaults, such as cut-offs, imputation and search grids. Several were fine, and some were wrong until we checked them against the data.
 

@@ -17,8 +17,6 @@ import {confusionMatrix} from "./components/charts.js";
 
 Q1 asked who reaches Division I. Q2 asks the next question: **given that a swimmer is in D1, will they reach the NCAA Championships**, the meet where only the fastest college swimmers in the country compete? If high-school results can pick out future NCAA qualifiers, they're useful for recruiting and for setting expectations. If not, college development matters more than where a swimmer starts.
 
-**What changed since the Project Execution Plan.** The proposal asked about "the NCAA Championships" for any swimmer. We narrowed it to **D1 swimmers** and the **D1 Championships** for two reasons. First, it makes Q2 a genuinely different question from Q1 rather than a harder version of it. Second, D2 and D3 championships have much slower qualifying standards, so mixing them would blur what "qualifying" means. We still test the broader version (any division, all swimmers) as a robustness check (Table 11).
-
 ## Design
 
 **Data and population.** The 7,379 swimmers from the Q1 population (Table 1a on the [Q1 page](./q1-d1-participation)) who competed in D1. Each row is one swimmer.
