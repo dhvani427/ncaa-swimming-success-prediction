@@ -83,7 +83,7 @@ The final files were:
 
 The swimmer-level file retains swimmers with missing summaries. The event-level file includes only swimmers who had an event-bests record.
 
-A data dictionary defining the variables used in the project is provided in **[link to appendix]**. The files used for the analysis are available at **[links to the exact submitted files]**.
+A data dictionary defining the variables used in the project is provided in the [Appendix](./appendix#data-dictionaries). The files used for the analysis are available at **[links to the exact submitted files]**.
 
 ## Data integration and preparation
 

@@ -100,7 +100,6 @@ Notebook exports for the site, such as predictions and metric tables, go in `sit
 | 3. Data | `site/src/data.md` |
 | 4. Exploratory Data Analysis | `site/src/eda.md` |
 | 5. Predictive questions | `site/src/q1-d1-participation.md`, `q2-ncaa-qualification.md`, `q3-collegiate-times.md`, `q4-collegiate-improvement.md`, `q5-club-region.md` |
-| 6. Ground truth | `site/src/ground-truth.md` |
 | 7. Decisions and reflection | `site/src/decisions.md` |
 | 8. Discussion and conclusions | `site/src/discussion.md` |
 | 9. Appendix | `site/src/appendix.md` |

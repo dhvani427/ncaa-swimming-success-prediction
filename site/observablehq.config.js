@@ -21,7 +21,6 @@ export default {
         {name: "Q5 · Club & Region", path: "/q5-club-region"}
       ]
     },
-    {name: "Ground Truth", path: "/ground-truth"},
     {name: "Decisions & Reflection", path: "/decisions"},
     {name: "Discussion & Conclusions", path: "/discussion"},
     {name: "Appendix", path: "/appendix"}
