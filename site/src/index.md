@@ -18,7 +18,7 @@ _Can a swimmer's high-school performance and improvement trajectory predict thei
 | Yanitsa Ivanova | yivanova@calpoly.edu | Ensemble methods, Random Forests | [sections TBD] |
 | Dhvani Goel | dhgoel@calpoly.edu | One-Hot Encoding and Predictive Modeling | [sections TBD] |
 | Isaac Pressman | ipressma@calpoly.edu | Classification | [sections TBD] |
-| Samson Chang | schan119@calpoly.edu | Model Evaluation and Cross-Validation | [sections TBD] |
+| Samson Chang | schan119@calpoly.edu | Model Evaluation and Cross-Validation | Q4 Design (grouped cross-validation, split by class, metric choices) and Interpretation (Table 7 checks: grouped vs. plain CV, shuffled target, random vs. class split); Data → Integration (SwimCloud linking); Decisions (Q4 rows) |
 
 ## Introduction
 
